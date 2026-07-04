@@ -1,26 +1,227 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* palette tuned to Naruto's outfit: orange jumpsuit + navy blue + silver */
+  --background: #0b0d14;
+  --foreground: #efe6d4;
+  --ink: #12131c;
+  --ink-soft: #171826;
+  --vermillion: #ef7d1a; /* orange (primary accent) */
+  --vermillion-bright: #ff8f33;
+  --gold: #c2a35a;
+  --gold-dim: #7a6a48;
+  --navy: #24408f;
+  --navy-bright: #3a63c9;
+  --paper: #ece1cb;
+  --paper-ink: #2a211a;
+  --chakra-blue: #4dc3ff;
+  --chakra-deep: #1663c7;
+  --naruto-orange: #ef8f3a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-vermillion: var(--vermillion);
+  --color-vermillion-bright: var(--vermillion-bright);
+  --color-gold: var(--gold);
+  --color-gold-dim: var(--gold-dim);
+  --color-navy: var(--navy);
+  --color-navy-bright: var(--navy-bright);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-chakra: var(--chakra-blue);
+  --color-chakra-deep: var(--chakra-deep);
+  --color-naruto: var(--naruto-orange);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-mincho);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* film-grain over everything, very subtle */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button, a, [role="tab"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='8' fill='%234dc3ff' opacity='0.85'/%3E%3Ccircle cx='15' cy='15' r='4.5' fill='%23bfeaff'/%3E%3Ccircle cx='15' cy='15' r='2' fill='white'/%3E%3C/svg%3E") 15 15, pointer;
+}
+
+::selection {
+  background: var(--vermillion);
+  color: #f5ead2;
+}
+
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: #0c0906; }
+::-webkit-scrollbar-thumb {
+  background: #3a2e20;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--vermillion); }
+
+/* ---------- typography helpers ---------- */
+.font-display {
+  font-family: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+.font-kanji {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP",
+    var(--font-mincho), serif;
+}
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.35em;
+}
+
+/* ---------- patterns ---------- */
+.seigaiha {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23c2a35a' stroke-width='1'%3E%3Cpath d='M0 40 a40 40 0 0 1 80 0'/%3E%3Cpath d='M8 40 a32 32 0 0 1 64 0'/%3E%3Cpath d='M16 40 a24 24 0 0 1 48 0'/%3E%3Cpath d='M24 40 a16 16 0 0 1 32 0'/%3E%3Cpath d='M-40 40 a40 40 0 0 1 80 0' transform='translate(0 -20)'/%3E%3Cpath d='M40 40 a40 40 0 0 1 80 0' transform='translate(0 -20)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 40px;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes mist-drift {
+  0%   { transform: translateX(-6%); }
+  50%  { transform: translateX(6%); }
+  100% { transform: translateX(-6%); }
+}
+@keyframes chakra-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.3); }
+}
+@keyframes moon-throb {
+  0%, 100% { filter: drop-shadow(0 0 40px rgba(224, 67, 47, 0.35)); }
+  50% { filter: drop-shadow(0 0 80px rgba(224, 67, 47, 0.55)); }
+}
+@keyframes scarf-wave {
+  0%, 100% { transform: rotate(2deg) }
+  50% { transform: rotate(-6deg) }
+}
+@keyframes rasengan-swirl { to { transform: rotate(-360deg); } }
+@keyframes hit-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-5px, 2px) rotate(-1.5deg); }
+  40% { transform: translate(5px, -2px) rotate(1.5deg); }
+  60% { transform: translate(-4px, -2px) rotate(-1deg); }
+  80% { transform: translate(4px, 2px) rotate(1deg); }
+}
+@keyframes pop-ring {
+  0% { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes glow-throb {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(77, 195, 255, 0.7)); }
+  50% { filter: drop-shadow(0 0 28px rgba(77, 195, 255, 1)); }
+}
+
+.animate-spin-slow { animation: spin-slow 14s linear infinite; }
+.animate-floaty { animation: floaty 6s ease-in-out infinite; }
+.animate-chakra { animation: chakra-pulse 3.2s ease-in-out infinite; }
+.animate-glow { animation: glow-throb 2.4s ease-in-out infinite; }
+.animate-moon { animation: moon-throb 5s ease-in-out infinite; }
+
+.hit-shake { animation: hit-shake 0.42s ease-in-out; }
+
+/* ---------- rasengan ball ---------- */
+.rasengan-ball {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #bfeaff 22%, #4dc3ff 55%, #1663c7 100%);
+  box-shadow:
+    0 0 18px 6px rgba(77, 195, 255, 0.8),
+    0 0 50px 18px rgba(77, 195, 255, 0.35);
+}
+.rasengan-ball::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 40deg,
+    rgba(255, 255, 255, 0.85) 55deg,
+    transparent 80deg 160deg,
+    rgba(191, 234, 255, 0.9) 180deg,
+    transparent 205deg 290deg,
+    rgba(255, 255, 255, 0.7) 310deg,
+    transparent 330deg 360deg
+  );
+  animation: rasengan-swirl 0.45s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 30%, black 45%, black 70%, transparent 78%);
+  mask: radial-gradient(circle, transparent 30%, black 45%, black 70%, transparent 78%);
+}
+.rasengan-ball::after {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.impact-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid rgba(191, 234, 255, 0.95);
+  animation: pop-ring 0.45s ease-out forwards;
+}
+
+/* ---------- hanko seal ---------- */
+.hanko {
+  display: grid;
+  place-items: center;
+  background: var(--vermillion);
+  color: #f5ead2;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px rgba(245, 234, 210, 0.35),
+    0 2px 10px rgba(194, 54, 42, 0.35);
+}
+
+/* hairline gold rule */
+.rule-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+
+/* ---------- feel pass: whole-screen shake ---------- */
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 3px) rotate(-0.4deg); }
+  30% { transform: translate(7px, -4px) rotate(0.5deg); }
+  45% { transform: translate(-5px, -3px) rotate(-0.3deg); }
+  60% { transform: translate(5px, 4px) rotate(0.3deg); }
+  75% { transform: translate(-3px, 2px); }
+  90% { transform: translate(2px, -1px); }
+}
+body.shake {
+  animation: screen-shake 0.42s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.shake { animation: none; }
 }
