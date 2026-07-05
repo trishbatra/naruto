@@ -15,7 +15,7 @@ export default function CharactersSection() {
     <section id="shinobi" className="relative z-10 mx-auto max-w-6xl px-5 py-28">
       <PixelStyles />
       <SectionTitle
-        kanji="忍者"
+        kanji="SHINOBI"
         title="The Shinobi"
         sub="Hand-drawn pixel shinobi. Hover to bring one to life."
       />
@@ -34,7 +34,7 @@ export default function CharactersSection() {
           data-rasengan-target
           className="group flex items-center gap-3 border border-vermillion/50 bg-vermillion/10 px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-vermillion-bright transition-colors hover:bg-vermillion/20"
         >
-          <span className="font-kanji text-sm tracking-normal">全</span>
+          <span className="font-kanji text-xs tracking-normal">ALL</span>
           Enter the Shinobi Archive
           <span className="transition-transform duration-300 group-hover:translate-x-1">
             →

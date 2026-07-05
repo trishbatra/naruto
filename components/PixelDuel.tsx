@@ -3,6 +3,9 @@
 import { useState } from "react";
 import PixelNinja from "./pixel/PixelNinja";
 import PixelStyles from "./pixel/PixelStyles";
+import DuelPicker from "./pixel/DuelPicker";
+import { Fighter, fighterFromMeta } from "./pixel/fighters";
+import { ROSTER } from "./pixel/roster";
 
 // deterministic scatter for spark directions (render must stay pure)
 function prand(n: number) {
@@ -10,86 +13,101 @@ function prand(n: number) {
   return x - Math.floor(x);
 }
 
-type NarutoJutsu = "rasengan" | "shuriken" | "clone";
-type SasukeJutsu = "chidori" | "fire";
+const byId = (id: string) => ROSTER.find((c) => c.id === id)!;
+const DEFAULT_LEFT = fighterFromMeta(byId("naruto"));
+const DEFAULT_RIGHT = fighterFromMeta(byId("sasuke"));
 
-type Round = {
-  nName: string; // Naruto's jutsu kanji
-  sName: string; // Sasuke's jutsu kanji
-  naruto: NarutoJutsu;
-  sasuke: SasukeJutsu;
-  burst: [string, string]; // clash colours
-};
-
-// the fight cycles through their signature jutsu, clash after clash
-const ROUNDS: Round[] = [
-  { nName: "螺旋丸", sName: "千鳥", naruto: "rasengan", sasuke: "chidori", burst: ["#ffb457", "#9fd0ff"] },
-  { nName: "螺旋手裏剣", sName: "豪火球", naruto: "shuriken", sasuke: "fire", burst: ["#eaf3ff", "#ff8a3c"] },
-  { nName: "影分身", sName: "千鳥", naruto: "clone", sasuke: "chidori", burst: ["#ffcf8a", "#8fbfff"] },
-];
-
-function NarutoHand({ kind }: { kind: NarutoJutsu }) {
-  if (kind === "shuriken") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-12 w-12"
-        style={{ animation: "duel-spin 0.28s linear infinite" }}
-      >
-        {[0, 90, 180, 270].map((a) => (
-          <path
-            key={a}
-            d="M12 12 L14 4 Q12 1 10 4 Z"
-            fill="#cfe6ff"
-            transform={`rotate(${a} 12 12)`}
-          />
-        ))}
-        <circle cx="12" cy="12" r="3.5" fill="#8fc0ff" />
-        <circle cx="12" cy="12" r="1.6" fill="#fff" />
-      </svg>
-    );
-  }
-  // rasengan (and the clone round keeps the rasengan in hand)
-  return <div className="rasengan-ball h-10 w-10" />;
+/** A left-hand chakra orb (rasengan-style) tinted to the fighter's accent. */
+function ChakraOrb({ color }: { color: string }) {
+  return (
+    <div
+      className="h-10 w-10 rounded-full"
+      style={{
+        background: `radial-gradient(circle at 35% 35%, #fff, ${color} 45%, ${color}00 72%)`,
+        boxShadow: `0 0 16px 5px ${color}aa`,
+        animation: "duel-flick 0.12s steps(2, end) infinite",
+      }}
+    />
+  );
 }
 
-function SasukeHand({ kind }: { kind: SasukeJutsu }) {
-  if (kind === "fire") {
-    return (
-      <div
-        className="h-12 w-12 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, #fff3c0, #ff8a3c 45%, rgba(200,60,20,0.55) 72%, transparent 80%)",
-          animation: "duel-flick 0.12s steps(2, end) infinite",
-        }}
-      />
-    );
-  }
+/** A chakra bolt (chidori/lightning-style) tinted to the fighter's accent. */
+function ChakraBolt({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 24 24" className="h-11 w-11">
-      <path d="M13 1 L8 11 L12 11 L7 23 L17 9 L12.5 9 L17 1 Z" fill="#9fd0ff" />
-      <path d="M4 8 L7 10 M20 14 L16 13 M5 18 L9 16" stroke="#6db4ff" strokeWidth="1.2" />
+      <path d="M13 1 L8 11 L12 11 L7 23 L17 9 L12.5 9 L17 1 Z" fill={color} />
+      <path
+        d="M4 8 L7 10 M20 14 L16 13 M5 18 L9 16"
+        stroke={color}
+        strokeWidth="1.2"
+        opacity="0.7"
+      />
     </svg>
   );
 }
 
+/** A small fireball (katon-style) tinted to the fighter's accent. */
+function ChakraFlame({ color }: { color: string }) {
+  return (
+    <div
+      className="h-12 w-12 rounded-full"
+      style={{
+        background: `radial-gradient(circle at 50% 62%, #fff3c0, ${color} 45%, rgba(120,30,10,0.5) 72%, transparent 82%)`,
+        boxShadow: `0 0 16px 5px ${color}aa`,
+        animation: "duel-flick 0.12s steps(2, end) infinite",
+      }}
+    />
+  );
+}
+
+type FxKind = "orb" | "bolt" | "flame";
+
 /**
- * The hero scene: pixel Naruto vs pixel Sasuke at the Valley of the End,
- * in a fast, violent duel that cycles their signature jutsu clash after
- * clash — rasengan/chidori, rasenshuriken/fireball, shadow-clone/chidori.
- * A tight 2.6s loop: coil, EXPLODE inward, collide (flash, spark spray,
- * grind, hard shake), fling apart, reset. Pure CSS timeline + a round
- * counter that swaps the jutsu each iteration.
+ * Resolve a fighter's hand effect from THEIR signature jutsu — so the animation
+ * follows the character, not the side. Naruto throws a spiralling orb wherever
+ * he stands; Sasuke's hand crackles with lightning; a fire user hurls flame.
+ */
+function effectFor(f: Fighter): { kind: FxKind; color: string } {
+  const all = f.jutsuList.join(" ").toLowerCase();
+  if (/rasengan|spiral|螺旋|tailed beast ball|bijudama|wind scythe/.test(all))
+    return { kind: "orb", color: "#7fc4ff" };
+  if (/chidori|lightning|raikiri|thunder|kirin|electric|千鳥|lariat|purple electricity/.test(all))
+    return { kind: "bolt", color: "#9fd0ff" };
+  if (/fire|flame|fireball|katon|amaterasu|phoenix|blaze|火|lava|scorch|ember/.test(all))
+    return { kind: "flame", color: "#ff8a3c" };
+  // fall back to a chakra orb in the character's own accent colour
+  return { kind: "orb", color: f.accent };
+}
+
+function FighterFX({ kind, color }: { kind: FxKind; color: string }) {
+  if (kind === "bolt") return <ChakraBolt color={color} />;
+  if (kind === "flame") return <ChakraFlame color={color} />;
+  return <ChakraOrb color={color} />;
+}
+
+/**
+ * The hero scene: two pixel shinobi clash at the Valley of the End in a fast,
+ * violent loop — coil, EXPLODE inward, collide (flash, spark spray, grind, hard
+ * shake), fling apart, reset. Both fighters are swappable: tap either name to
+ * pick any character (curated roster or the full 1,400+ API), and the clash
+ * recolours to their village accents while cycling their signature jutsu.
  */
 export default function PixelDuel() {
+  const [left, setLeft] = useState<Fighter>(DEFAULT_LEFT);
+  const [right, setRight] = useState<Fighter>(DEFAULT_RIGHT);
   const [round, setRound] = useState(0);
-  const r = ROUNDS[round];
+  const [picker, setPicker] = useState<"left" | "right" | null>(null);
+
+  const nName = left.jutsuList[round % left.jutsuList.length];
+  const sName = right.jutsuList[round % right.jutsuList.length];
+  const lfx = effectFor(left);
+  const rfx = effectFor(right);
+  const burst: [string, string] = [lfx.color, rfx.color];
 
   // advance to the next jutsu each time the loop restarts (fighters apart)
   const onLoop = (e: React.AnimationEvent) => {
     if (e.animationName !== "duel-shake") return;
-    setRound((n) => (n + 1) % ROUNDS.length);
+    setRound((n) => n + 1);
   };
 
   return (
@@ -246,35 +264,53 @@ export default function PixelDuel() {
         <div className="absolute bottom-[4.6rem] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gold-dim/25" />
 
         {/* jutsu name calls */}
-        <span className="duel-name font-kanji absolute left-[8%] top-8 text-lg tracking-[0.2em] text-[#ffb457]">
-          {r.nName}
+        <span
+          className="duel-name font-display absolute left-3 top-8 max-w-[42%] truncate text-base font-bold uppercase tracking-[0.15em] sm:text-lg"
+          style={{ color: left.accent }}
+        >
+          {nName}
         </span>
-        <span className="duel-name font-kanji absolute right-[8%] top-8 text-lg tracking-[0.2em] text-[#9fd0ff]">
-          {r.sName}
+        <span
+          className="duel-name font-display absolute right-3 top-8 max-w-[42%] truncate text-right text-base font-bold uppercase tracking-[0.15em] sm:text-lg"
+          style={{ color: right.accent }}
+        >
+          {sName}
         </span>
 
-        {/* ---- Naruto (left) ---- */}
+        {/* ---- left fighter ---- */}
         <div className="duel-n absolute bottom-16 left-1/2 -ml-[54px]">
           <div className="relative">
-            {/* shadow-clone round: a faint double flanks him */}
-            {r.naruto === "clone" && (
-              <div className="absolute -left-6 top-1 opacity-30">
-                <PixelNinja id="naruto" scale={9} anim="energetic" />
-              </div>
-            )}
-            <PixelNinja id="naruto" scale={9} anim="energetic" active />
+            <PixelNinja
+              id={left.id}
+              scale={9}
+              anim={left.anim}
+              active
+              name={left.name}
+              team={left.team}
+              village={left.village}
+              clan={left.clan}
+            />
             <div className="duel-orb absolute -right-4 top-[52%]">
-              <NarutoHand kind={r.naruto} />
+              <FighterFX kind={lfx.kind} color={lfx.color} />
             </div>
           </div>
         </div>
 
-        {/* ---- Sasuke (right) ---- */}
+        {/* ---- right fighter ---- */}
         <div className="duel-s absolute bottom-16 left-1/2 -ml-[54px]">
           <div className="relative">
-            <PixelNinja id="sasuke" scale={9} anim="calm" active />
-            <div className="duel-chidori absolute -left-5 top-[50%]">
-              <SasukeHand kind={r.sasuke} />
+            <PixelNinja
+              id={right.id}
+              scale={9}
+              anim={right.anim}
+              active
+              name={right.name}
+              team={right.team}
+              village={right.village}
+              clan={right.clan}
+            />
+            <div className="duel-orb absolute -left-5 top-[50%]">
+              <FighterFX kind={rfx.kind} color={rfx.color} />
             </div>
           </div>
         </div>
@@ -300,7 +336,7 @@ export default function PixelDuel() {
                 key={i}
                 className="duel-spark absolute left-1/2 top-1/2 block h-[3px] w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
                 style={{
-                  background: i % 2 ? r.burst[1] : r.burst[0],
+                  background: i % 2 ? burst[1] : burst[0],
                   transform: `rotate(${deg}deg)`,
                   ["--sx" as string]: `${sx}px`,
                   ["--sy" as string]: `${sy}px`,
@@ -316,7 +352,7 @@ export default function PixelDuel() {
                   <polygon
                     key={i}
                     points="50,50 46,36 50,12 54,36"
-                    fill={i % 2 ? r.burst[1] : r.burst[0]}
+                    fill={i % 2 ? burst[1] : burst[0]}
                     transform={`rotate(${a} 50 50)`}
                   />
                 );
@@ -327,20 +363,53 @@ export default function PixelDuel() {
           </div>
         </div>
 
-        {/* name seals at the feet of each fighter */}
-        <div className="absolute bottom-2 left-[8%] flex items-center gap-2">
-          <span className="h-1.5 w-1.5 bg-vermillion-bright" />
-          <span className="font-kanji text-[11px] tracking-[0.3em] text-foreground/50">
-            うずまきナルト
+        {/* name seals at the feet of each fighter — tap to swap the fighter */}
+        <button
+          onClick={() => setPicker("left")}
+          className="group absolute bottom-2 left-3 flex items-center gap-1.5 rounded px-1 py-0.5 outline-none transition-colors hover:bg-white/5"
+          aria-label={`Change left fighter (currently ${left.name})`}
+        >
+          <span
+            className="h-1.5 w-1.5 shrink-0"
+            style={{ backgroundColor: left.accent }}
+          />
+          <span className="max-w-[36vw] truncate text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground/50 transition-colors group-hover:text-foreground sm:max-w-none">
+            {left.name}
           </span>
-        </div>
-        <div className="absolute bottom-2 right-[8%] flex items-center gap-2">
-          <span className="font-kanji text-[11px] tracking-[0.3em] text-foreground/50">
-            うちはサスケ
+          <span className="text-[8px] uppercase tracking-widest text-foreground/25 transition-colors group-hover:text-foreground/60">
+            ▸
           </span>
-          <span className="h-1.5 w-1.5 bg-[#6f7bd0]" />
-        </div>
+        </button>
+        <button
+          onClick={() => setPicker("right")}
+          className="group absolute bottom-2 right-3 flex items-center gap-1.5 rounded px-1 py-0.5 outline-none transition-colors hover:bg-white/5"
+          aria-label={`Change right fighter (currently ${right.name})`}
+        >
+          <span className="text-[8px] uppercase tracking-widest text-foreground/25 transition-colors group-hover:text-foreground/60">
+            ◂
+          </span>
+          <span className="max-w-[36vw] truncate text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground/50 transition-colors group-hover:text-foreground sm:max-w-none">
+            {right.name}
+          </span>
+          <span
+            className="h-1.5 w-1.5 shrink-0"
+            style={{ backgroundColor: right.accent }}
+          />
+        </button>
       </div>
+
+      {picker && (
+        <DuelPicker
+          side={picker}
+          currentId={picker === "left" ? left.id : right.id}
+          onSelect={(f) => {
+            setRound(0);
+            if (picker === "left") setLeft(f);
+            else setRight(f);
+          }}
+          onClose={() => setPicker(null)}
+        />
+      )}
     </div>
   );
 }

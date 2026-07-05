@@ -5,9 +5,9 @@ import { ShurikenIcon, KunaiIcon } from "./icons";
 
 // fixed positions so server & client render identically (no hydration mismatch)
 const KANJI_MARKS = [
-  { char: "忍", left: "4%", top: "30%" },
-  { char: "術", left: "88%", top: "56%" },
-  { char: "道", left: "10%", top: "78%" },
+  { char: "NIN", left: "4%", top: "30%" },
+  { char: "JUTSU", left: "88%", top: "56%" },
+  { char: "WAY", left: "10%", top: "78%" },
 ];
 
 export default function NinjaBackground() {

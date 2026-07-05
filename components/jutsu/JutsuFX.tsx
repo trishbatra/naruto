@@ -95,33 +95,81 @@ function Effect({ kind }: { kind: JutsuSound }) {
 function FireFX() {
   return (
     <>
+      {/* searing screen wash */}
       <motion.div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle, #fff2c4 0%, #ffb14a 25%, #ef7d1a 45%, #c2352a 65%, rgba(60,10,0,0) 78%)",
+            "radial-gradient(circle at 50% 52%, rgba(255,150,60,0.55), rgba(200,60,20,0.15) 45%, transparent 72%)",
         }}
-        initial={{ width: 0, height: 0, opacity: 0.9 }}
-        animate={{ width: "160vmax", height: "160vmax", opacity: [0.9, 0.8, 0] }}
-        transition={{ duration: 1.1, ease: "easeOut" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.9, 0.5, 0] }}
+        transition={{ duration: 1.2, times: [0, 0.15, 0.5, 1] }}
       />
-      {[...Array(22)].map((_, i) => {
-        const a = (i / 22) * Math.PI * 2;
+      {/* the roaring fireball — turbulence-displaced flame that swells outward */}
+      <motion.div
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        initial={{ scale: 0.15, opacity: 0.9 }}
+        animate={{ scale: [0.15, 1.15, 1.55], opacity: [0.9, 1, 0] }}
+        transition={{ duration: 1.15, ease: "easeOut", times: [0, 0.55, 1] }}
+      >
+        <svg
+          viewBox="0 0 300 300"
+          className="h-[72vmin] w-[72vmin]"
+          style={{ filter: "drop-shadow(0 0 60px rgba(255,120,40,0.9))" }}
+        >
+          <defs>
+            <filter id="fx-fire-turb" x="-40%" y="-40%" width="180%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="4" seed="7" result="t">
+                <animate attributeName="seed" values="1;14;1" dur="1.1s" repeatCount="indefinite" />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="t" scale="42" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <radialGradient id="fx-fireg" cx="50%" cy="52%" r="52%">
+              <stop offset="0%" stopColor="#fffaf0" />
+              <stop offset="28%" stopColor="#ffd24a" />
+              <stop offset="55%" stopColor="#ff852a" />
+              <stop offset="80%" stopColor="#d8371c" />
+              <stop offset="100%" stopColor="rgba(120,20,10,0)" />
+            </radialGradient>
+          </defs>
+          <g filter="url(#fx-fire-turb)">
+            <circle cx="150" cy="155" r="118" fill="url(#fx-fireg)" />
+            <path d="M150 18 C176 110 252 120 206 200 C252 252 190 300 150 300 C110 300 48 252 94 200 C48 120 124 110 150 18 Z" fill="url(#fx-fireg)" />
+          </g>
+        </svg>
+      </motion.div>
+      {/* embers flung out */}
+      {[...Array(26)].map((_, i) => {
+        const a = (i / 26) * Math.PI * 2 + prand(i) * 0.4;
+        const s = 3 + prand(i) * 4;
         return (
           <motion.span
             key={i}
-            className="absolute left-1/2 top-1/2 h-2 w-2 rounded-full bg-vermillion-bright"
+            className="absolute left-1/2 top-1/2 rounded-full"
+            style={{ width: s, height: s, background: i % 3 ? "#ffb14a" : "#ffe28a", boxShadow: "0 0 8px #ff8a2a" }}
             initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
             animate={{
               x: Math.cos(a) * (window.innerWidth * 0.5),
-              y: Math.sin(a) * (window.innerHeight * 0.5) - 60,
+              y: Math.sin(a) * (window.innerHeight * 0.5) - 50,
               opacity: 0,
               scale: 0.2,
             }}
-            transition={{ duration: 0.9 + prand(i) * 0.4, ease: "easeOut" }}
+            transition={{ duration: 0.9 + prand(i) * 0.5, ease: "easeOut" }}
           />
         );
       })}
+      {/* smoke curling up afterward */}
+      {[...Array(6)].map((_, i) => (
+        <motion.span
+          key={`sm${i}`}
+          className="absolute left-1/2 top-1/2 rounded-full bg-neutral-700/40 blur-2xl"
+          style={{ width: 130, height: 130 }}
+          initial={{ x: (prand(i) * 2 - 1) * 130, y: 0, opacity: 0, scale: 0.5 }}
+          animate={{ y: -window.innerHeight * 0.35, opacity: [0, 0.5, 0], scale: 1.9 }}
+          transition={{ duration: 1.3, delay: 0.5 + prand(i) * 0.2, ease: "easeOut" }}
+        />
+      ))}
     </>
   );
 }
@@ -244,15 +292,15 @@ function SummonFX() {
         {[...Array(12)].map((_, i) => (
           <span
             key={i}
-            className="font-kanji absolute text-lg text-gold/80"
+            className="font-kanji absolute text-xs text-gold/80"
             style={{
               transform: `rotate(${i * 30}deg) translateY(-27vmin)`,
             }}
           >
-            {["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"][i]}
+            {["RAT","OX","TGR","RBT","DRG","SNK","HRS","RAM","MNK","BRD","DOG","BOR"][i]}
           </span>
         ))}
-        <span className="font-kanji text-[8vmin] text-vermillion-bright">契</span>
+        <span className="font-kanji text-[4vmin] text-vermillion-bright">PACT</span>
       </motion.div>
     </div>
   );
@@ -261,26 +309,55 @@ function SummonFX() {
 function TransformFX() {
   return (
     <div className="absolute inset-0 grid place-items-center">
+      {/* the puff-flash */}
       <motion.div
         className="absolute inset-0 bg-white"
         initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.5, 0] }}
-        transition={{ duration: 0.5 }}
+        animate={{ opacity: [0, 0.65, 0] }}
+        transition={{ duration: 0.4, times: [0, 0.2, 1] }}
       />
+      {/* central turbulence smoke burst */}
+      <motion.div
+        initial={{ scale: 0.3, opacity: 0.95 }}
+        animate={{ scale: [0.3, 1.4, 1.9], opacity: [0.95, 0.8, 0] }}
+        transition={{ duration: 1.15, ease: "easeOut", times: [0, 0.4, 1] }}
+      >
+        <svg viewBox="0 0 300 300" className="h-[64vmin] w-[64vmin]">
+          <defs>
+            <filter id="fx-smoke-turb" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.02 0.025" numOctaves="3" seed="5" result="t">
+                <animate attributeName="baseFrequency" values="0.02 0.025;0.032 0.04;0.02 0.025" dur="1.1s" repeatCount="indefinite" />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="t" scale="34" />
+            </filter>
+            <radialGradient id="fx-smokeg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(244,244,250,0.92)" />
+              <stop offset="62%" stopColor="rgba(212,212,224,0.4)" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+          </defs>
+          <circle cx="150" cy="150" r="120" fill="url(#fx-smokeg)" filter="url(#fx-smoke-turb)" />
+        </svg>
+      </motion.div>
+      {/* billowing clouds bursting outward */}
       {[...Array(14)].map((_, i) => {
-        const a = (i / 14) * Math.PI * 2;
+        const a = (i / 14) * Math.PI * 2 + prand(i) * 0.6;
+        const dist = 120 + prand(i + 3) * 190;
+        const s = 120 + prand(i) * 80;
         return (
           <motion.span
             key={i}
-            className="absolute left-1/2 top-1/2 h-24 w-24 rounded-full bg-white/40 blur-xl"
-            initial={{ x: 0, y: 0, opacity: 0.6, scale: 0.3 }}
-            animate={{
-              x: Math.cos(a) * 240,
-              y: Math.sin(a) * 240,
-              opacity: 0,
-              scale: 1.6,
+            className="absolute left-1/2 top-1/2 rounded-full"
+            style={{
+              width: s,
+              height: s,
+              background:
+                "radial-gradient(circle, rgba(240,240,246,0.9), rgba(210,210,222,0.3) 60%, transparent 76%)",
+              filter: "blur(6px)",
             }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
+            initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
+            animate={{ x: Math.cos(a) * dist, y: Math.sin(a) * dist, scale: [0.3, 1.3, 1.6], opacity: [0, 0.85, 0] }}
+            transition={{ duration: 1.15, ease: "easeOut", times: [0, 0.4, 1] }}
           />
         );
       })}

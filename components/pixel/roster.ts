@@ -73,4 +73,12 @@ export const ROSTER: CharMeta[] = [
   // ---- Sand elders ----
   { id: "chiyo", name: "Chiyo", jp: "チヨ", village: "Hidden Sand", team: "Sand", jutsu: "Chikamatsu Puppets", accent: "#8a8478", anim: "calm" },
   { id: "sasori", name: "Sasori", jp: "サソリ", village: "Hidden Sand", team: "Akatsuki", jutsu: "Puppet Mastery", accent: "#c04a30", anim: "calm" },
+  { id: "madara", name: "Madara Uchiha", jp: "Madara Uchiha", village: "Hidden Leaf", team: "Legends", jutsu: "Infinite Tsukuyomi", accent: "#b0201c", anim: "bold" },
+  { id: "orochimaru", name: "Orochimaru", jp: "Orochimaru", village: "Hidden Leaf", team: "Legends", jutsu: "Impure World Reincarnation", accent: "#7d5fb8", anim: "calm" },
+  { id: "kabuto", name: "Kabuto Yakushi", jp: "Kabuto Yakushi", village: "Hidden Leaf", team: "Akatsuki", jutsu: "Inorganic Reincarnation", accent: "#9a4a6a", anim: "shy" },
+  { id: "yamato", name: "Yamato", jp: "Yamato", village: "Hidden Leaf", team: "Team 7", jutsu: "Great Forest", accent: "#3f8f45", anim: "calm" },
+  { id: "konohamaru", name: "Konohamaru Sarutobi", jp: "Konohamaru", village: "Hidden Leaf", team: "Konoha", jutsu: "Rasengan", accent: "#295da3", anim: "energetic", short: "Konohamaru" },
+  { id: "mitsuki", name: "Mitsuki", jp: "Mitsuki", village: "Hidden Leaf", team: "Team 7", jutsu: "Snake Lightning", accent: "#4dc3ff", anim: "calm" },
+  { id: "boruto", name: "Boruto Uzumaki", jp: "Boruto Uzumaki", village: "Hidden Leaf", team: "Team 7", jutsu: "Vanishing Rasengan", accent: "#ff66b2", anim: "energetic", short: "Boruto" },
+  { id: "koji", name: "Koji Kashin", jp: "Koji Kashin", village: "Hidden Leaf", team: "Legends", jutsu: "True Fire of Samadhi", accent: "#8f201d", anim: "bold" },
 ];

@@ -18,13 +18,8 @@ export default function Hero() {
       id="home"
       className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-5 pb-16 pt-28 lg:grid-cols-[1.05fr_1fr]"
     >
-      {/* giant kanji watermark */}
-      <span
-        aria-hidden
-        className="font-kanji pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 select-none text-[26rem] leading-none text-foreground/[0.03]"
-      >
-        忍
-      </span>
+
+
 
 
       {/* ---- left: content ---- */}
@@ -34,7 +29,7 @@ export default function Hero() {
           transition={{ delay: 0.1, duration: 0.6 }}
           className="flex items-center gap-3"
         >
-          <span className="hanko h-9 w-9 text-lg">忍</span>
+          <span className="hanko h-9 w-9 text-xs font-semibold flex items-center justify-center">NIN</span>
           <span className="text-xs uppercase tracking-[0.35em] text-gold">
             Hidden Leaf · Fan Shrine
           </span>
@@ -51,9 +46,9 @@ export default function Hero() {
         <motion.p
           {...fadeUp}
           transition={{ delay: 0.4, duration: 0.7 }}
-          className="font-kanji mt-3 text-lg tracking-[0.55em] text-foreground/45"
+          className="font-kanji mt-3 text-lg tracking-[0.25em] text-foreground/45"
         >
-          うずまき ナルト
+          Uzumaki Naruto
         </motion.p>
 
         <motion.div
@@ -71,7 +66,7 @@ export default function Hero() {
             onAction={() => scrollTo("shinobi")}
             className="group relative bg-vermillion px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#f5ead2] transition-colors hover:bg-vermillion-bright"
           >
-            <span className="font-kanji mr-3 text-sm tracking-normal">忍</span>
+            <span className="font-kanji mr-3 text-xs tracking-normal">NIN</span>
             Meet the Shinobi
           </RasenganButton>
 
@@ -79,7 +74,7 @@ export default function Hero() {
             onAction={() => scrollTo("jutsu")}
             className="border border-gold-dim/60 px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-gold transition-colors hover:border-gold hover:text-foreground"
           >
-            <span className="font-kanji mr-3 text-sm tracking-normal">術</span>
+            <span className="font-kanji mr-3 text-xs tracking-normal">JUT</span>
             Learn the Jutsu
           </RasenganButton>
         </motion.div>
@@ -116,8 +111,8 @@ export default function Hero() {
         className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-foreground/40 hover:text-vermillion-bright"
         aria-label="Scroll down"
       >
-        <span className="font-kanji block text-center text-[10px] tracking-[0.3em] text-foreground/30">
-          下
+        <span className="font-kanji block text-center text-[8px] tracking-[0.1em] text-foreground/30">
+          DOWN
         </span>
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />

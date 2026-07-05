@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Returning-visitor guard: the pre-paint script in the layout adds .intro-skip
+   so the server-rendered opening curtain never flashes before React unmounts it. */
+.intro-skip .intro-curtain {
+  display: none !important;
+}
+
 :root {
   /* palette tuned to Naruto's outfit: orange jumpsuit + navy blue + silver */
   --background: #0b0d14;
@@ -84,8 +90,7 @@ button, a, [role="tab"] {
   font-family: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
 }
 .font-kanji {
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP",
-    var(--font-mincho), serif;
+  font-family: var(--font-yusei-magic), var(--font-bangers), "Hiragino Mincho ProN", sans-serif;
 }
 .vertical-text {
   writing-mode: vertical-rl;

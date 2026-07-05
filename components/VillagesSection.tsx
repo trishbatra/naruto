@@ -28,70 +28,70 @@ type Village = {
 const VILLAGES: Village[] = [
   {
     type: "leaf",
-    banner: "木ノ葉",
+    banner: "LEAF",
     name: "Hidden Leaf",
-    jp: "木ノ葉隠れの里",
+    jp: "Village Hidden in the Leaves",
     romaji: "Konohagakure",
     nation: "Land of Fire",
-    nationJp: "火の国",
+    nationJp: "FIRE",
     kage: "Hokage",
-    element: { kanji: "火", label: "Fire" },
+    element: { kanji: "F", label: "Fire" },
     accent: "#4f9d54",
     blurb:
       "Strongest of the five great villages and home of Team 7. Its shinobi are bound by the Will of Fire — the belief that the village is one family worth dying for.",
   },
   {
     type: "sand",
-    banner: "砂隠れ",
+    banner: "SAND",
     name: "Hidden Sand",
-    jp: "砂隠れの里",
+    jp: "Village Hidden in the Sand",
     romaji: "Sunagakure",
     nation: "Land of Wind",
-    nationJp: "風の国",
+    nationJp: "WIND",
     kage: "Kazekage",
-    element: { kanji: "風", label: "Wind" },
+    element: { kanji: "W", label: "Wind" },
     accent: "#d7a13f",
     blurb:
       "A village of puppet masters hidden deep in the desert. Home of Gaara, who rose from feared jinchūriki to the youngest Kazekage in its history.",
   },
   {
     type: "mist",
-    banner: "霧隠れ",
+    banner: "MIST",
     name: "Hidden Mist",
-    jp: "霧隠れの里",
+    jp: "Village Hidden in the Mist",
     romaji: "Kirigakure",
     nation: "Land of Water",
-    nationJp: "水の国",
+    nationJp: "WATER",
     kage: "Mizukage",
-    element: { kanji: "水", label: "Water" },
+    element: { kanji: "A", label: "Water" },
     accent: "#3fa6a6",
     blurb:
       "Once called the Bloody Mist for its brutal graduation trials. Birthplace of the Seven Ninja Swordsmen and their legendary blades.",
   },
   {
     type: "cloud",
-    banner: "雲隠れ",
+    banner: "CLOUD",
     name: "Hidden Cloud",
-    jp: "雲隠れの里",
+    jp: "Village Hidden in the Clouds",
     romaji: "Kumogakure",
     nation: "Land of Lightning",
-    nationJp: "雷の国",
+    nationJp: "LIGHTNING",
     kage: "Raikage",
-    element: { kanji: "雷", label: "Lightning" },
+    element: { kanji: "L", label: "Lightning" },
     accent: "#7d88d6",
     blurb:
       "A fortress raised among mountain peaks and thunderheads. A village of raw power, home to Killer B and the ever-charging Raikage.",
   },
   {
     type: "stone",
-    banner: "岩隠れ",
+    banner: "STONE",
     name: "Hidden Stone",
-    jp: "岩隠れの里",
+    jp: "Village Hidden in the Stones",
     romaji: "Iwagakure",
     nation: "Land of Earth",
-    nationJp: "土の国",
+    nationJp: "EARTH",
     kage: "Tsuchikage",
-    element: { kanji: "土", label: "Earth" },
+    element: { kanji: "E", label: "Earth" },
     accent: "#bb8353",
     blurb:
       "A rugged stronghold carved into sheer cliffs. Proud, stubborn and unbreakable — home of Deidara and the diminutive, immovable Tsuchikage.",
@@ -122,14 +122,21 @@ export default function VillagesSection() {
 
       <div className="relative z-10">
       <style>{`
+        @keyframes banner-idle {
+          0%,100% { transform: translateY(-6px) rotate(-0.6deg) skewX(-0.3deg); }
+          30% { transform: translateY(-6px) rotate(0.5deg) skewX(0.2deg); }
+          60% { transform: translateY(-6px) rotate(-0.4deg) skewX(-0.2deg); }
+        }
         @keyframes banner-sway {
-          0%,100% { transform: translateY(-6px) rotate(-1.4deg); }
-          50% { transform: translateY(-6px) rotate(1.4deg); }
+          0%,100% { transform: translateY(-6px) rotate(-1.8deg) skewX(-0.6deg); }
+          25% { transform: translateY(-8px) rotate(1.4deg) skewX(0.5deg); }
+          50% { transform: translateY(-6px) rotate(-1.6deg) skewX(-0.4deg); }
+          75% { transform: translateY(-7px) rotate(1.2deg) skewX(0.3deg); }
         }
       `}</style>
 
       <SectionTitle
-        kanji="五大国"
+        kanji="NATIONS"
         title="The Five Villages"
         sub="Each banner flies a village's name. Click one — a rasengan tears it open and the village weather rolls in."
       />
@@ -142,7 +149,7 @@ export default function VillagesSection() {
           <div className="absolute -top-3 left-1/2 h-1 w-[108%] -translate-x-1/2 rounded-full bg-[#6a5030]/40 blur-sm" />
 
           <div className="flex items-start gap-3 pt-3 sm:gap-6">
-            {VILLAGES.map((v) => {
+            {VILLAGES.map((v, idx) => {
               const lit = hovered === v.type || selected === v.type;
               const isSel = selected === v.type;
               return (
@@ -183,7 +190,10 @@ export default function VillagesSection() {
                         ? `0 10px 30px -6px ${v.accent}66, inset 0 0 0 1px ${v.accent}88`
                         : "inset 0 0 0 1px rgba(122,106,72,0.25)",
                       filter: lit ? "none" : "saturate(0.6) brightness(0.85)",
-                      animation: lit ? "banner-sway 3.2s ease-in-out infinite" : "none",
+                      animation: lit
+                        ? "banner-sway 2.4s ease-in-out infinite"
+                        : `banner-idle 4.5s ease-in-out infinite`,
+                      animationDelay: lit ? "0s" : `${idx * 0.4}s`,
                       transformOrigin: "top center",
                     }}
                   >
@@ -203,7 +213,7 @@ export default function VillagesSection() {
 
                     {/* vertical name */}
                     <span
-                      className="font-kanji vertical-text text-[1.7rem] leading-none transition-colors duration-300 sm:text-[2.1rem]"
+                      className="font-kanji vertical-text text-[1.2rem] leading-none tracking-[0.05em] transition-colors duration-300 sm:text-[1.5rem]"
                       style={{ color: lit ? "#f0e6d2" : "rgba(240,230,210,0.45)" }}
                     >
                       {v.banner}
@@ -279,7 +289,7 @@ export default function VillagesSection() {
                   </span>
                   <div className="flex items-center gap-3">
                     <span
-                      className="font-kanji grid h-11 w-11 place-items-center text-2xl"
+                      className="font-kanji grid h-11 w-11 place-items-center text-xl"
                       style={{
                         color: "#f0e6d2",
                         background: village.accent,

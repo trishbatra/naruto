@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { isMuted, setMuted } from "./rasengan/sound";
 
 const LINKS = [
-  { kanji: "始", label: "Home", href: "/#home" },
-  { kanji: "忍", label: "Shinobi", href: "/shinobi" },
-  { kanji: "里", label: "Villages", href: "/#villages" },
-  { kanji: "術", label: "Jutsu", href: "/#jutsu" },
-  { kanji: "道", label: "Wisdom", href: "/#wisdom" },
+  { kanji: "START", label: "Home", href: "/#home" },
+  { kanji: "NINJA", label: "Shinobi", href: "/shinobi" },
+  { kanji: "SUMMON", label: "Parade", href: "/parade" },
+  { kanji: "PLAY", label: "Games", href: "/games" },
+  { kanji: "VILLAGE", label: "Villages", href: "/#villages" },
+  { kanji: "JUTSU", label: "Jutsu", href: "/#jutsu" },
+  { kanji: "WAY", label: "Wisdom", href: "/#wisdom" },
 ];
 
 export default function Navbar() {
@@ -40,15 +42,15 @@ export default function Navbar() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
         <a href="#home" className="group flex items-center gap-3">
-          <span className="hanko h-9 w-9 text-lg transition-transform duration-500 group-hover:-rotate-6">
-            忍
+          <span className="hanko h-9 w-9 text-xs transition-transform duration-500 group-hover:-rotate-6 flex items-center justify-center">
+            NIN
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-display text-lg font-semibold tracking-[0.3em] text-foreground">
               NARUTO
             </span>
-            <span className="font-kanji mt-1 text-[9px] tracking-[0.5em] text-gold/70">
-              ナルト
+            <span className="font-kanji mt-1 text-[8px] tracking-[0.3em] text-gold/70">
+              NARUTO
             </span>
           </span>
         </a>
@@ -60,7 +62,7 @@ export default function Navbar() {
               href={link.href}
               className="group flex items-baseline gap-1.5 text-[11px] font-medium uppercase tracking-[0.25em] text-foreground/60 transition-colors hover:text-foreground"
             >
-              <span className="font-kanji text-xs text-vermillion-bright/70 transition-colors group-hover:text-vermillion-bright">
+              <span className="font-kanji text-[10px] text-vermillion-bright/70 transition-colors group-hover:text-vermillion-bright">
                 {link.kanji}
               </span>
               <span className="hidden sm:inline">{link.label}</span>
@@ -87,6 +89,17 @@ export default function Navbar() {
               )}
             </svg>
           </button>
+
+          <a
+            href="/settings"
+            aria-label="Settings"
+            className="group grid h-8 w-8 place-items-center rounded-full border border-gold-dim/30 text-foreground/60 transition-colors hover:border-vermillion-bright hover:text-vermillion-bright"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </a>
         </div>
       </div>
     </nav>

@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { playFizzle, playSealTick } from "../rasengan/sound";
 
 const ZODIAC = [
-  "子", "丑", "寅", "卯", "辰", "巳",
-  "午", "未", "申", "酉", "戌", "亥",
+  "RAT", "OX", "TGR", "RBT", "DRG", "SNK",
+  "HRS", "RAM", "MNK", "BRD", "DOG", "BOR",
 ];
 
 function shuffle<T>(arr: T[]): T[] {
@@ -80,7 +80,7 @@ export default function SealCaster({
           return (
             <span
               key={i}
-              className="font-kanji grid h-7 w-7 place-items-center rounded-sm border text-xs transition-all"
+              className="font-kanji grid h-7 px-1.5 place-items-center rounded-sm border text-[9px] transition-all"
               style={{
                 borderColor: done ? accent : "rgba(122,106,72,0.4)",
                 background: done ? accent : "transparent",
@@ -104,7 +104,7 @@ export default function SealCaster({
             whileTap={{ scale: 0.86 }}
             animate={wrong === seal ? { x: [0, -4, 4, -3, 3, 0] } : {}}
             transition={{ duration: 0.3 }}
-            className="font-kanji grid aspect-square place-items-center rounded-sm border border-gold-dim/30 bg-ink text-sm text-foreground/80 transition-colors hover:border-vermillion-bright hover:text-vermillion-bright"
+            className="font-kanji grid aspect-square place-items-center rounded-sm border border-gold-dim/30 bg-ink text-[10px] text-foreground/80 transition-colors hover:border-vermillion-bright hover:text-vermillion-bright"
             style={
               wrong === seal
                 ? { borderColor: "#c2352a", color: "#ff8f33" }

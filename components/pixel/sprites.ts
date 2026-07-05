@@ -830,7 +830,7 @@ const pakkun = assemble(
 );
 
 // Townsfolk girls (for a certain Sannin's "research")
-const girlA = assemble(
+const girla = assemble(
   dressBody({
     jacket: "#3f8f8a", jacketDark: "#2f6b66", accent: "#e0d8c0",
     skin: SKIN, pants: SKIN, boots: "#7a3a2a", zip: "#e0d8c0",
@@ -845,7 +845,7 @@ const girlA = assemble(
   eyes("#3a6b4a")
 );
 
-const girlB = assemble(
+const girlb = assemble(
   dressBody({
     jacket: "#9a4a6a", jacketDark: "#7a3652", accent: "#e8c0cb",
     skin: PALE, pants: PALE, boots: "#2a2a2a", zip: "#e8c0cb",
@@ -860,6 +860,127 @@ const girlB = assemble(
     px(8, 5, 1, 1, "#e88a8a"),
   ],
   eyes()
+);
+
+const madara = assemble(
+  ninjaBody({
+    jacket: "#851c19", jacketDark: "#601412", accent: "#1e1e28",
+    skin: SKIN, pants: "#1e1e28", boots: "#111116", zip: "#851c19"
+  }),
+  [
+    ...round("#1a1a24"),
+    px(1, 2, 10, 1, "#1a1a24"),
+    px(1, 3, 1, 4, "#1a1a24"),
+    px(10, 3, 1, 4, "#1a1a24"),
+    face(),
+  ],
+  eyes("#8f1e1a")
+);
+
+const orochimaru = assemble(
+  ninjaBody({
+    jacket: "#e8eff7", jacketDark: "#cad1db", accent: "#7d5fb8",
+    skin: "#e0d8f0", pants: "#b4a6d1", boots: "#1b1822", zip: "#7d5fb8"
+  }),
+  [
+    px(3, 0, 6, 1, "#1a1a1f"),
+    px(2, 1, 8, 1, "#1a1a1f"),
+    px(2, 2, 8, 1, "#1a1a1f"),
+    px(2, 3, 1, 4, "#1a1a1f"),
+    px(9, 3, 1, 4, "#1a1a1f"),
+    face("#e0d8f0"),
+    px(4, 4, 1, 1, "#7d5fb8"),
+    px(7, 4, 1, 1, "#7d5fb8"),
+  ],
+  eyes()
+);
+
+const kabuto = assemble(
+  ninjaBody({
+    jacket: "#6e1d2c", jacketDark: "#4d101b", accent: "#42282f",
+    skin: SKIN, pants: "#4d101b", boots: "#202025", zip: "#4d101b"
+  }),
+  [
+    px(3, 0, 6, 1, "#cfd1d6"),
+    px(2, 1, 8, 1, "#cfd1d6"),
+    px(2, 2, 8, 1, "#cfd1d6"),
+    face(),
+    px(3, 4, 2, 1, "#ffffff"),
+    px(7, 4, 2, 1, "#ffffff"),
+  ],
+  eyes()
+);
+
+const yamato = assemble(
+  ninjaBody({
+    jacket: "#3f6b3f", jacketDark: "#2b2e34", accent: "#2b2e34",
+    skin: SKIN, pants: "#2b2e34", boots: "#1c1c1c", zip: "#2b2e34"
+  }),
+  [
+    px(3, 0, 6, 1, "#543d2b"),
+    px(2, 1, 8, 1, "#543d2b"),
+    band("#24408f"),
+    plate(),
+    face(),
+    px(3, 3, 1, 3, "#cfd8e6"),
+    px(8, 3, 1, 3, "#cfd8e6"),
+  ],
+  eyes()
+);
+
+const konohamaru = assemble(
+  ninjaBody({
+    jacket: "#cca843", jacketDark: "#9c7f2b", accent: "#295da3",
+    skin: SKIN, pants: "#202020", boots: "#101010", zip: "#cca843"
+  }),
+  [
+    ...spiky("#543d2b"),
+    face(),
+  ],
+  eyes(),
+  [px(2, 12, 2, 4, "#295da3")]
+);
+
+const mitsuki = assemble(
+  ninjaBody({
+    jacket: "#bfdfff", jacketDark: "#9ecaff", accent: "#3a2a20",
+    skin: PALE, pants: "#3a2a20", boots: "#202025", zip: "#bfdfff"
+  }),
+  [
+    ...spiky("#e6f2ff"),
+    face(PALE),
+  ],
+  eyes("#d8b64a")
+);
+
+const boruto = assemble(
+  ninjaBody({
+    jacket: "#202025", jacketDark: "#15151a", accent: "#ff66b2",
+    skin: SKIN, pants: "#202025", boots: "#101010", zip: "#ff66b2"
+  }),
+  [
+    px(5, -1, 2, 1, "#f4c500"),
+    ...spiky("#f4c500"),
+    band("#202025"),
+    plate(),
+    face(),
+  ],
+  eyes("#2b82c9")
+);
+
+const koji = assemble(
+  ninjaBody({
+    jacket: "#8f201d", jacketDark: "#60100e", accent: "#202025",
+    skin: SKIN, pants: "#202025", boots: "#101010", zip: "#8f201d"
+  }),
+  [
+    px(3, 0, 6, 1, "#e6e8eb"),
+    px(2, 1, 8, 1, "#e6e8eb"),
+    face(),
+    px(3, 4, 6, 1, "#8a909a"),
+    px(3, 6, 6, 1, "#e6e8eb"),
+  ],
+  [px(4, 4, 1, 1, "#111"), px(7, 4, 1, 1, "#111")]
 );
 
 export type CharId =
@@ -898,10 +1019,18 @@ export type CharId =
   | "guy"
   | "chiyo"
   | "sasori"
+  | "madara"
+  | "orochimaru"
+  | "kabuto"
+  | "yamato"
+  | "konohamaru"
+  | "mitsuki"
+  | "boruto"
+  | "koji"
   | "narutostroll"
   | "pakkun"
-  | "girlA"
-  | "girlB";
+  | "girla"
+  | "girlb";
 
 export const SPRITES: Record<CharId, Sprite> = {
   naruto,
@@ -939,8 +1068,170 @@ export const SPRITES: Record<CharId, Sprite> = {
   guy,
   chiyo,
   sasori,
+  madara,
+  orochimaru,
+  kabuto,
+  yamato,
+  konohamaru,
+  mitsuki,
+  boruto,
+  koji,
   narutostroll,
   pakkun,
-  girlA,
-  girlB,
+  girla: girla,
+  girlb: girlb,
 };
+
+function hashCode(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return Math.abs(hash);
+}
+
+export function getProceduralSprite(name: string, team = "", village = "", clan = ""): Sprite {
+  const hash = hashCode(name);
+
+  // Normalize inputs to lowercase
+  const nameL = name.toLowerCase();
+  const teamL = team.toLowerCase();
+  const vilL = village.toLowerCase();
+  const clanL = (Array.isArray(clan) ? clan.join(", ") : String(clan)).toLowerCase();
+
+  // 1. Determine Skin Color
+  let skin = SKIN;
+  if (clanL.includes("otsutsuki") || clanL.includes("ōtsutsuki")) {
+    skin = PALE;
+  } else if (hash % 6 === 0) {
+    skin = "#e09f7a"; // tanned
+  } else if (hash % 6 === 1) {
+    skin = PALE;
+  }
+
+  // 2. Hair, eyes and outfit. Start from a hash-varied base so nobody is a
+  //    flat black blob, then layer the village uniform, then clan signatures.
+  let hairColor = "";
+  let eyeColor = EYE;
+  const hairStyle = hash % 4;
+
+  // hash-varied fallback outfit (used when neither village nor clan is known)
+  const OUTFITS = [
+    { jacket: "#3f6b3f", jacketDark: "#2b2e34", pants: "#202025", accent: "#543d2b" }, // leaf green
+    { jacket: "#3a4750", jacketDark: "#262f36", pants: "#2a2e34", accent: "#6a7078" }, // slate
+    { jacket: "#6e3a4a", jacketDark: "#4d2733", pants: "#2a2230", accent: "#c07080" }, // wine
+    { jacket: "#4a5a8f", jacketDark: "#333f66", pants: "#232838", accent: "#8fa0d0" }, // indigo
+    { jacket: "#7a5a34", jacketDark: "#553f24", pants: "#2f2820", accent: "#c2a35a" }, // earth
+    { jacket: "#5a4a6a", jacketDark: "#3f334d", pants: "#262230", accent: "#a68fce" }, // violet
+    { jacket: "#2f6b66", jacketDark: "#224a47", pants: "#1f2a2a", accent: "#6ac2b8" }, // teal
+    { jacket: "#8f5a2a", jacketDark: "#6b421f", pants: "#33281c", accent: "#e0a060" }, // amber
+  ];
+  const base = OUTFITS[hash % OUTFITS.length];
+  let jacket = base.jacket;
+  let jacketDark = base.jacketDark;
+  let pants = base.pants;
+  let accent = base.accent;
+  let bandColor = "#24408f";
+  let hasBand = true;
+
+  // Village uniform — overrides the fallback so squadmates share a palette.
+  // Applied for everyone (not just clanless), then clans restyle on top.
+  if (vilL.includes("leaf") || vilL.includes("konoha")) {
+    jacket = "#3f6b3f"; jacketDark = "#2b2e34"; pants = "#202025"; bandColor = "#24408f";
+  } else if (vilL.includes("sand") || vilL.includes("suna")) {
+    jacket = "#cca843"; jacketDark = "#9c7f2b"; pants = "#543d2b"; bandColor = "#202025";
+  } else if (vilL.includes("mist") || vilL.includes("kiri")) {
+    jacket = "#4a7fa0"; jacketDark = "#355b73"; pants = "#6a7078"; bandColor = "#6a7078";
+  } else if (vilL.includes("cloud") || vilL.includes("kumo")) {
+    jacket = "#e6e8eb"; jacketDark = "#cfd1d6"; pants = "#202025"; bandColor = "#202025";
+  } else if (vilL.includes("stone") || vilL.includes("iwa")) {
+    jacket = "#b23b2e"; jacketDark = "#851c19"; pants = "#543d2b"; bandColor = "#a3372c";
+  } else if (vilL.includes("sound") || vilL.includes("oto")) {
+    jacket = "#e8eff7"; jacketDark = "#cad1db"; pants = "#7d5fb8"; bandColor = "#7d5fb8";
+  } else if (vilL.includes("rain") || vilL.includes("ame")) {
+    jacket = "#3a4a55"; jacketDark = "#28353d"; pants = "#232c32"; bandColor = "#4a5a66";
+  } else if (vilL.includes("grass") || vilL.includes("kusa")) {
+    jacket = "#5a7a3a"; jacketDark = "#425a2b"; pants = "#2f3a22"; bandColor = "#3a5a2a";
+  } else if (vilL.includes("waterfall") || vilL.includes("taki")) {
+    jacket = "#2f7a6a"; jacketDark = "#225a4d"; pants = "#1f3330"; bandColor = "#2a6a5a";
+  }
+
+  // Clan signatures: hair + eyes always; iconic clans also restyle the outfit.
+  if (clanL.includes("uchiha") || nameL.includes("uchiha")) {
+    hairColor = "#1a1a24"; eyeColor = "#8f1e1a";        // black hair, Sharingan
+    jacket = "#1a1a28"; jacketDark = "#10101c"; pants = "#1a1a28"; accent = "#8f1e1a";
+  } else if (clanL.includes("uzumaki") || nameL.includes("uzumaki")) {
+    hairColor = hash % 2 === 0 ? "#ef7d1a" : "#a3372c"; eyeColor = "#2b82c9";
+    jacket = "#ef7d1a"; jacketDark = "#c9631a"; pants = "#24408f";
+  } else if (clanL.includes("hyuga") || clanL.includes("hyūga") || nameL.includes("hyuga")) {
+    hairColor = "#161622"; eyeColor = "#d7d9f0";        // dark hair, Byakugan
+    jacket = "#e6e8eb"; jacketDark = "#cfd1d6"; pants = "#161622";
+  } else if (clanL.includes("haruno") || nameL.includes("sakura")) {
+    hairColor = "#f0a5c0"; eyeColor = "#3a6b4a";        // pink hair, green eyes
+    jacket = "#b23b2e"; jacketDark = "#8c2e24";
+  } else if (clanL.includes("yamanaka")) {
+    hairColor = "#f4c500"; eyeColor = "#2b82c9";
+    jacket = "#6e3a8a"; jacketDark = "#502866";
+  } else if (clanL.includes("nara")) {
+    hairColor = "#111116"; jacket = "#3f6b3f"; jacketDark = "#202025"; pants = "#202025";
+  } else if (clanL.includes("akimichi")) {
+    hairColor = "#b5642a";
+  } else if (clanL.includes("inuzuka")) {
+    hairColor = "#5a3a26"; accent = "#b23b2e";
+  } else if (clanL.includes("aburame")) {
+    hairColor = "#1c1c22"; jacket = "#3a4a55"; jacketDark = "#28353d";
+  } else if (clanL.includes("senju")) {
+    hairColor = "#4a2f20"; jacket = "#851c19"; jacketDark = "#601412";
+  } else if (clanL.includes("hozuki") || clanL.includes("hōzuki")) {
+    hairColor = "#e6e8eb"; eyeColor = "#8f1e1a";
+  } else if (clanL.includes("otsutsuki") || clanL.includes("ōtsutsuki")) {
+    hairColor = "#e6e8eb"; eyeColor = "#d7d9f0";
+    jacket = "#ffffff"; jacketDark = "#e6e8eb"; pants = "#e6e8eb"; hasBand = false;
+  }
+
+  // Fallback hair colour (structured palette) if no clan matched
+  if (!hairColor) {
+    const hairColors = ["#f4c500", "#1c1c24", "#543d2b", "#b9c0cc", "#ef7d1a", "#a3372c", "#2b5fa8", "#f0a5c0", "#e6e8eb"];
+    hairColor = hairColors[hash % hairColors.length];
+  }
+
+  // Assemble Head
+  const headStatic: Rect[] = [];
+  if (hairStyle === 0) {
+    headStatic.push(...spiky(hairColor));
+  } else if (hairStyle === 1) {
+    headStatic.push(...round(hairColor));
+  } else if (hairStyle === 2) {
+    headStatic.push(px(3, 0, 6, 1, hairColor), px(2, 1, 8, 1, hairColor), px(2, 2, 8, 1, hairColor));
+    headStatic.push(...sideHair(hairColor, 3));
+  } else {
+    headStatic.push(px(3, 1, 6, 1, hairColor), px(2, 2, 8, 1, hairColor));
+  }
+
+  if (hasBand) {
+    headStatic.push(band(bandColor));
+    headStatic.push(plate());
+  }
+
+  headStatic.push(face(skin));
+
+  // Akatsuki Cloak Override
+  const isAkatsuki = teamL.includes("akatsuki") || vilL.includes("akatsuki");
+  const body = isAkatsuki
+    ? cloakBody(skin)
+    : ninjaBody({
+        jacket,
+        jacketDark,
+        accent,
+        skin,
+        pants,
+        boots: "#1a1a24",
+        zip: accent
+      });
+
+  return {
+    ...body,
+    headStatic,
+    eye: eyes(eyeColor)
+  };
+}

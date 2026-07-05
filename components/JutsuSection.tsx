@@ -2,105 +2,126 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import ScrollReveal from "./ScrollReveal";
 import SectionTitle from "./SectionTitle";
-import SealCaster from "./jutsu/SealCaster";
+import SealTyper from "./jutsu/SealTyper";
 import JutsuFX from "./jutsu/JutsuFX";
+import JutsuAura from "./jutsu/JutsuAura";
 import type { JutsuSound } from "./rasengan/sound";
 
 const MASTERED_KEY = "naruto-jutsu-mastered";
 
 type Jutsu = {
   name: string;
-  kanji: string; // full japanese name
-  seal: string; // single kanji for the seal square
-  element: string; // e.g. 忍術 NINJUTSU
+  kanji: string; // romaji name
+  glyph: string; // big kanji shown on the stage
+  element: string;
   rank: string;
   desc: string;
-  handSigns: string[]; // zodiac kanji
-  fx: JutsuSound; // which full-screen effect + sound this jutsu fires
+  handSigns: string[];
+  fx: JutsuSound;
+  performer: string; // who performs it on the stage
+  img: string; // real (non-pixel) portrait
+  color: string; // signature chakra colour
 };
 
 const JUTSU: Jutsu[] = [
   {
     name: "Shadow Clone Jutsu",
-    kanji: "影分身の術",
-    seal: "影",
-    element: "忍術 · NINJUTSU",
+    kanji: "Kage Bunshin no Jutsu",
+    glyph: "影分身",
+    element: "NINJUTSU",
     rank: "B",
     desc: "Forbidden for a reason: it splits your chakra — and your memories — across every copy. Naruto turned an academy failure into an army.",
-    handSigns: ["巳", "未", "亥"],
+    handSigns: ["SNK", "RAM", "BOR"],
     fx: "clone",
+    performer: "Naruto Uzumaki",
+    img: "/jutsu/naruto.webp",
+    color: "#ef7d1a",
   },
   {
     name: "Rasengan",
-    kanji: "螺旋丸",
-    seal: "螺",
-    element: "忍術 · NINJUTSU",
+    kanji: "Rasengan",
+    glyph: "螺旋丸",
+    element: "NINJUTSU",
     rank: "A",
-    desc: "The Fourth Hokage's spiralling sphere — pure shape transformation, no hand signs, three years to invent. Several are in flight on this page.",
-    handSigns: ["卯", "辰", "巳"],
+    desc: "The Fourth Hokage's spiralling sphere — pure shape transformation, no hand signs, three years to invent. Chakra ground into a perfect orb.",
+    handSigns: ["RBT", "DRG", "SNK"],
     fx: "rasengan",
+    performer: "Minato Namikaze",
+    img: "/jutsu/minato.webp",
+    color: "#4dc3ff",
   },
   {
     name: "Chidori",
-    kanji: "千鳥",
-    seal: "雷",
-    element: "雷遁 · LIGHTNING",
+    kanji: "Chidori",
+    glyph: "千鳥",
+    element: "LIGHTNING",
     rank: "A",
     desc: "A thousand birds screaming in one hand. Kakashi's only original jutsu — deadly in a straight line, blinding without the Sharingan.",
-    handSigns: ["丑", "卯", "申"],
+    handSigns: ["OX", "RBT", "MNK"],
     fx: "lightning",
+    performer: "Kakashi Hatake",
+    img: "/jutsu/kakashi.webp",
+    color: "#8fb8ff",
   },
   {
     name: "Fireball Jutsu",
-    kanji: "火球の術",
-    seal: "火",
-    element: "火遁 · FIRE",
+    kanji: "Gōkakyū no Jutsu",
+    glyph: "火遁",
+    element: "FIRE",
     rank: "C",
     desc: "The Uchiha coming-of-age rite. A clan wasn't considered grown until the river caught the glow of their first fireball.",
-    handSigns: ["巳", "未", "申", "亥", "午", "寅"],
+    handSigns: ["SNK", "RAM", "MNK", "BOR", "HRS", "TGR"],
     fx: "fire",
+    performer: "Sasuke Uchiha",
+    img: "/jutsu/sasuke.webp",
+    color: "#ff6a2a",
   },
   {
     name: "Summoning Jutsu",
-    kanji: "口寄せの術",
-    seal: "寄",
-    element: "時空間 · SPACE-TIME",
+    kanji: "Kuchiyose no Jutsu",
+    glyph: "口寄せ",
+    element: "SPACE-TIME",
     rank: "C",
-    desc: "Blood, contract, palm to earth — and something vast answers. Toads, slugs, snakes: choose your patron carefully.",
-    handSigns: ["亥", "戌", "酉", "申", "未"],
+    desc: "Blood, contract, palm to earth — and something vast answers. Toads, slugs, snakes, crows: choose your patron carefully.",
+    handSigns: ["BOR", "DOG", "BRD", "MNK", "RAM"],
     fx: "summon",
+    performer: "Itachi Uchiha",
+    img: "/jutsu/itachi.webp",
+    color: "#c2a35a",
   },
   {
     name: "Transformation Jutsu",
-    kanji: "変化の術",
-    seal: "変",
-    element: "変化 · TRANSFORMATION",
+    kanji: "Henge no Jutsu",
+    glyph: "変化",
+    element: "TRANSFORMATION",
     rank: "E",
     desc: "Academy basics — unless you're Naruto, whose infamous variant has dropped more elite shinobi than most S-ranks.",
-    handSigns: ["戌", "亥", "巳"],
+    handSigns: ["DOG", "BOR", "SNK"],
     fx: "transform",
+    performer: "Naruto Uzumaki",
+    img: "/jutsu/naruto.webp",
+    color: "#c9a8e6",
   },
 ];
 
 export default function JutsuSection() {
-  const [open, setOpen] = useState<string | null>(null);
-  const [casting, setCasting] = useState<string | null>(null);
+  const [active, setActive] = useState(0);
+  const [casting, setCasting] = useState(false);
   const [firing, setFiring] = useState<JutsuSound | null>(null);
   const [mastered, setMastered] = useState<Set<string>>(new Set());
+  const [imgError, setImgError] = useState<Record<string, boolean>>({});
 
-  // hydrate mastered jutsu from a previous visit
+  const j = JUTSU[active];
+  const isMastered = mastered.has(j.name);
+
   useEffect(() => {
-    const hydrate = () => {
-      try {
-        const raw = window.localStorage.getItem(MASTERED_KEY);
-        if (raw) setMastered(new Set(JSON.parse(raw) as string[]));
-      } catch {
-        /* ignore */
-      }
-    };
-    hydrate();
+    try {
+      const raw = window.localStorage.getItem(MASTERED_KEY);
+      if (raw) setMastered(new Set(JSON.parse(raw) as string[]));
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const master = (name: string) => {
@@ -108,148 +129,229 @@ export default function JutsuSection() {
       if (prev.has(name)) return prev;
       const next = new Set(prev);
       next.add(name);
-      window.localStorage.setItem(MASTERED_KEY, JSON.stringify([...next]));
+      try {
+        window.localStorage.setItem(MASTERED_KEY, JSON.stringify([...next]));
+      } catch {}
       return next;
     });
   };
 
+  const select = (i: number) => {
+    setActive(i);
+    setCasting(false);
+  };
+
   return (
     <section id="jutsu" className="relative z-10 mx-auto max-w-6xl px-5 py-28">
+      {/* ink/posterize filter that turns the real art into a hand-drawn sketch */}
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <filter id="jutsu-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0"
+          />
+          <feComponentTransfer>
+            <feFuncR type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
+            <feFuncG type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
+            <feFuncB type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
+          </feComponentTransfer>
+        </filter>
+      </svg>
+
       <SectionTitle
-        kanji="忍術"
+        kanji="JUTSU"
         title="The Jutsu"
-        sub="Unroll a scroll, then weave the hand seals to cast it."
+        sub="Watch a master perform it — then weave the seals: type the sequence fast before the chakra runs out."
       />
 
       <AnimatePresence>
-        {firing && (
-          <JutsuFX key={firing} kind={firing} onDone={() => setFiring(null)} />
-        )}
+        {firing && <JutsuFX key={firing} kind={firing} onDone={() => setFiring(null)} />}
       </AnimatePresence>
 
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {JUTSU.map((j, i) => {
-          const isOpen = open === j.name;
-          const isMastered = mastered.has(j.name);
-          const isCasting = casting === j.name;
-          return (
-            <ScrollReveal key={j.name} delay={(i % 3) * 0.1}>
-              <motion.button
+      <div className="mt-14 grid gap-6 lg:grid-cols-[0.85fr_1.5fr]">
+        {/* ---- selector list ---- */}
+        <div className="flex gap-3 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+          {JUTSU.map((item, i) => {
+            const isActive = i === active;
+            return (
+              <button
+                key={item.name}
                 type="button"
                 data-rasengan-target
-                onClick={() => {
-                  setOpen(isOpen ? null : j.name);
-                  if (isOpen) setCasting(null);
+                onClick={() => select(i)}
+                className="group relative flex min-w-[200px] shrink-0 items-center gap-3 border p-3.5 text-left transition-all duration-300 lg:min-w-0"
+                style={{
+                  borderColor: isActive ? item.color : "rgba(122,106,72,0.22)",
+                  background: isActive ? `${item.color}12` : "rgba(18,19,28,0.7)",
+                  boxShadow: isActive ? `inset 3px 0 0 ${item.color}` : "none",
                 }}
-                whileHover={{ y: -6 }}
-                whileTap={{ scale: 0.985 }}
-                className={`group relative block w-full overflow-hidden border bg-ink p-6 text-left transition-colors duration-300 ${
-                  isOpen
-                    ? "border-vermillion/70"
-                    : "border-gold-dim/25 hover:border-gold-dim/60"
-                }`}
               >
-                {/* watermark */}
                 <span
-                  aria-hidden
-                  className="font-kanji pointer-events-none absolute -bottom-8 -right-3 select-none text-[7rem] leading-none text-foreground/[0.04]"
+                  className="font-kanji grid h-11 w-11 shrink-0 place-items-center rounded text-base font-semibold"
+                  style={{
+                    color: isActive ? "#100c06" : item.color,
+                    background: isActive ? item.color : `${item.color}1a`,
+                    border: `1px solid ${item.color}55`,
+                  }}
                 >
-                  {j.seal}
+                  {item.rank}
                 </span>
-
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-display text-lg font-semibold tracking-wide text-foreground">
-                      {j.name}
-                    </h3>
-                    <p className="font-kanji mt-1 text-sm text-foreground/35">
-                      {j.kanji}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-center gap-1">
-                    <span className="hanko h-10 w-10 text-base">{j.rank}</span>
-                    {isMastered && (
-                      <span
-                        title="Mastered"
-                        className="font-kanji rounded-sm border border-vermillion-bright/60 px-1 text-[9px] leading-tight text-vermillion-bright"
-                      >
-                        習得
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <p className="mt-4 text-[10px] uppercase tracking-[0.25em] text-gold/80">
-                  {j.element}
-                </p>
-
-                <motion.div
-                  initial={false}
-                  animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                  transition={{ duration: 0.35, ease: "easeInOut" }}
-                  className="overflow-hidden"
-                >
-                  <p className="mt-4 text-sm leading-relaxed text-foreground/55">
-                    {j.desc}
-                  </p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-foreground/35">
-                      Seals
-                    </span>
-                    {j.handSigns.map((s, k) => (
-                      <motion.span
-                        key={k}
-                        initial={{ scale: 0 }}
-                        animate={isOpen ? { scale: 1 } : { scale: 0 }}
-                        transition={{ delay: 0.12 + k * 0.06, type: "spring", stiffness: 320 }}
-                        className="font-kanji grid h-7 w-7 place-items-center border border-gold-dim/40 text-xs text-foreground/75"
-                      >
-                        {s}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.div>
-
-                <p className="mt-4 text-[10px] uppercase tracking-[0.25em] text-foreground/30 transition-colors group-hover:text-foreground/50">
-                  {isOpen ? "— roll up" : "+ unroll the scroll"}
-                </p>
-              </motion.button>
-
-              {/* cast panel — kept OUTSIDE the card button so its own buttons
-                  aren't nested inside one */}
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden border border-t-0 border-vermillion/40 bg-ink/60 px-4 pb-4"
+                <span className="min-w-0">
+                  <span className="font-display block truncate text-sm font-semibold tracking-wide text-foreground">
+                    {item.name}
+                  </span>
+                  <span className="font-kanji block truncate text-[10px] uppercase tracking-[0.2em] text-foreground/40">
+                    {item.element}
+                  </span>
+                </span>
+                {mastered.has(item.name) && (
+                  <span
+                    className="font-kanji ml-auto hidden shrink-0 rounded-sm border px-1 text-[8px] leading-tight lg:block"
+                    style={{ borderColor: `${item.color}99`, color: item.color }}
                   >
-                    {isCasting ? (
-                      <SealCaster
-                        signs={j.handSigns}
-                        onComplete={() => {
-                          setFiring(j.fx);
-                          master(j.name);
-                          setCasting(null);
-                        }}
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setCasting(j.name)}
-                        className="mt-3 w-full rounded border border-vermillion/50 bg-vermillion/10 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-vermillion-bright transition-colors hover:bg-vermillion/20"
-                      >
-                        印を結ぶ · Cast Jutsu
-                      </button>
-                    )}
-                  </motion.div>
+                    MASTER
+                  </span>
                 )}
-              </AnimatePresence>
-            </ScrollReveal>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ---- performance stage ---- */}
+        <div
+          className="relative overflow-hidden rounded-2xl border"
+          style={{ borderColor: `${j.color}44`, minHeight: 520 }}
+        >
+          {/* element glow */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-colors duration-500"
+            style={{
+              background: `radial-gradient(120% 90% at 70% 20%, ${j.color}22, transparent 55%), radial-gradient(80% 60% at 50% 110%, ${j.color}1f, transparent 60%), #0a0b12`,
+            }}
+          />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={j.name}
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.02 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="absolute inset-0"
+            >
+              {/* the character — real art, inked into an original-looking sketch */}
+              {imgError[j.img] ? (
+                <div className="absolute inset-0 grid place-items-center">
+                  <span className="font-display text-[24vw] font-bold sm:text-[12rem]" style={{ color: `${j.color}55` }}>
+                    {j.glyph}
+                  </span>
+                </div>
+              ) : (
+                <img
+                  src={j.img}
+                  alt={j.performer}
+                  onError={() => setImgError((e) => ({ ...e, [j.img]: true }))}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: "center 20%", filter: "url(#jutsu-ink) contrast(1.12) brightness(1.05)" }}
+                />
+              )}
+              {/* duotone ink wash in the jutsu's colour */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{ background: j.color, mixBlendMode: "soft-light", opacity: 0.72 }}
+              />
+              {/* manga screentone dots */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage: "radial-gradient(rgba(0,0,0,0.55) 1px, transparent 1.3px)",
+                  backgroundSize: "4px 4px",
+                  mixBlendMode: "multiply",
+                  opacity: 0.2,
+                }}
+              />
+              {/* legibility vignette */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{ background: "radial-gradient(120% 90% at 50% 5%, transparent 42%, rgba(6,7,12,0.55) 100%)" }}
+              />
+              {/* signature jutsu effect on top */}
+              <JutsuAura fx={j.fx} color={j.color} />
+            </motion.div>
+          </AnimatePresence>
+
+          {/* top-left meta */}
+          <div className="pointer-events-none absolute left-5 top-5">
+            <p className="font-display text-3xl font-bold leading-none" style={{ color: j.color }}>
+              {j.glyph}
+            </p>
+            <p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-foreground/50">
+              {j.element} · RANK {j.rank}
+            </p>
+            {isMastered && (
+              <span
+                className="font-kanji mt-2 inline-block rounded-sm border px-1.5 py-0.5 text-[9px] tracking-wider"
+                style={{ borderColor: j.color, color: j.color }}
+              >
+                ✦ MASTERED
+              </span>
+            )}
+          </div>
+
+          {/* bottom info + cast controls (scrim for legibility) */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#080910] via-[#080910f0] to-transparent p-5 pt-16">
+            <div className="flex items-end justify-between gap-4">
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl font-semibold tracking-wide text-foreground">
+                  {j.name}
+                </h3>
+                <p className="font-kanji mt-0.5 text-xs text-foreground/45">{j.kanji}</p>
+              </div>
+              <p className="shrink-0 text-right text-[10px] uppercase tracking-[0.2em] text-foreground/45">
+                Performed by
+                <span className="mt-0.5 block font-semibold" style={{ color: j.color }}>
+                  {j.performer}
+                </span>
+              </p>
+            </div>
+
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/60">{j.desc}</p>
+
+            {casting ? (
+              <SealTyper
+                accent={j.color}
+                onComplete={() => {
+                  setFiring(j.fx);
+                  master(j.name);
+                  setCasting(false);
+                }}
+              />
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCasting(true)}
+                  className="rounded border px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.28em] transition-colors"
+                  style={{ borderColor: `${j.color}88`, color: j.color, background: `${j.color}14` }}
+                >
+                  Cast Jutsu · Weave the Seals
+                </button>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[9px] uppercase tracking-[0.25em] text-foreground/35">
+                    Seals
+                  </span>
+                  {j.handSigns.map((s, k) => (
+                    <span
+                      key={k}
+                      className="font-kanji grid h-6 place-items-center border border-gold-dim/40 px-1.5 text-[9px] text-foreground/70"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
