@@ -1,16 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PixelNinja from "./PixelNinja";
 import { CharMeta } from "./roster";
-import { CHARACTER_DETAILS } from "./characterDetails";
+import { CHARACTER_DETAILS, type DetailedInfo } from "./characterDetails";
+import { useRasengan } from "../rasengan/RasenganProvider";
 
-export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } }) {
+type CharacterApiResponse = {
+  characters?: DetailedInfo[];
+};
+
+export default function CharacterCard({ c }: { c: CharMeta & { _details?: DetailedInfo } }) {
   const [hover, setHover] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  const [fetchedDetails, setFetchedDetails] = useState<any>(null);
+  const [incoming, setIncoming] = useState(false);
+  const [fetchedDetails, setFetchedDetails] = useState<DetailedInfo | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { launchAt } = useRasengan();
 
   const details = CHARACTER_DETAILS[c.id] || c._details || fetchedDetails || null;
   const clanVal = details?.personal?.clan
@@ -19,34 +27,73 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
       : String(details.personal.clan)
     : "";
 
+  const showModal = () => {
+    if (!details) setLoadingDetails(true);
+    setOpenModal(true);
+  };
+
+  const openWithRasengan = () => {
+    if (incoming || openModal) return;
+    const el = cardRef.current;
+    if (!el) {
+      showModal();
+      return;
+    }
+    setIncoming(true);
+    launchAt(el, () => {
+      el.classList.remove("hit-shake");
+      void el.offsetWidth;
+      el.classList.add("hit-shake");
+      showModal();
+      window.setTimeout(() => {
+        el.classList.remove("hit-shake");
+        setIncoming(false);
+      }, 450);
+    });
+  };
+
   useEffect(() => {
-    if (openModal && !details && !loadingDetails) {
-      setLoadingDetails(true);
+    if (openModal && !details && loadingDetails) {
+      let alive = true;
       fetch(`https://dattebayo-api.onrender.com/characters?name=${encodeURIComponent(c.name)}`)
         .then((res) => {
           if (!res.ok) throw new Error();
-          return res.json();
+          return res.json() as Promise<CharacterApiResponse>;
         })
         .then((data) => {
-          if (data.characters && data.characters.length > 0) {
+          if (alive && data.characters && data.characters.length > 0) {
             setFetchedDetails(data.characters[0]);
           }
         })
         .catch(() => {})
         .finally(() => {
-          setLoadingDetails(false);
+          if (alive) setLoadingDetails(false);
         });
+      return () => {
+        alive = false;
+      };
     }
   }, [openModal, details, loadingDetails, c.name]);
 
   return (
     <>
       <div
+        ref={cardRef}
+        data-rasengan-target
+        role="button"
+        aria-label={`Open ${c.name} shinobi file`}
+        aria-busy={incoming}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
         onFocus={() => setHover(true)}
         onBlur={() => setHover(false)}
-        onClick={() => setOpenModal(true)}
+        onClick={openWithRasengan}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openWithRasengan();
+          }
+        }}
         tabIndex={0}
         className="group relative flex h-full flex-col items-center overflow-hidden border bg-ink px-4 pb-5 pt-8 text-center outline-none cursor-pointer transition-all duration-300"
         style={{
@@ -94,36 +141,73 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
       <AnimatePresence>
         {openModal && (
           <div 
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md text-left cursor-default"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-3 py-4 text-left cursor-default backdrop-blur-md sm:px-6"
             onClick={() => setOpenModal(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`shinobi-modal-${c.id}`}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="relative w-full max-w-3xl bg-[#0d0f16] border-2 border-gold-dim/40 rounded-xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+              className="relative flex max-h-[92dvh] min-h-0 w-full max-w-5xl flex-col overflow-hidden rounded-lg border text-foreground shadow-2xl"
+              style={{
+                background:
+                  "linear-gradient(135deg, color-mix(in srgb, var(--ink) 96%, black 4%) 0%, color-mix(in srgb, var(--background) 78%, var(--navy) 22%) 100%)",
+                borderColor:
+                  "color-mix(in srgb, var(--vermillion) 58%, var(--gold-dim) 42%)",
+                boxShadow:
+                  "0 24px 80px rgba(0,0,0,0.68), 0 0 70px color-mix(in srgb, var(--aura) 28%, transparent), inset 0 0 0 1px rgba(255,255,255,0.06)",
+              }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close button */}
               <button
+                aria-label="Close shinobi file"
                 onClick={() => setOpenModal(false)}
-                className="absolute top-4 right-4 z-[110] w-8 h-8 rounded-full border border-gold-dim/20 flex items-center justify-center text-foreground/75 hover:text-vermillion-bright hover:border-vermillion-bright transition-all cursor-pointer bg-black/40"
+                className="absolute right-4 top-4 z-[110] grid h-9 w-9 place-items-center rounded-full border border-gold-dim/25 bg-black/35 text-lg leading-none text-foreground/75 transition-all hover:border-vermillion-bright hover:text-vermillion-bright"
               >
                 ✕
               </button>
 
-              <div className="flex-1 overflow-y-auto p-6 sm:p-8">
-                <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-                  {/* Left Column: Pixel Ninja + Basic Meta */}
-                  <div className="flex flex-col items-center text-center border-b border-gold-dim/10 pb-6 md:border-b-0 md:pb-0 md:border-r md:border-gold-dim/10 md:pr-6">
-                    <div className="relative p-6 bg-black/45 border border-gold-dim/25 rounded-lg flex items-center justify-center h-44 w-44">
+              <div className="border-b border-gold-dim/20 px-5 py-4 pr-16 sm:px-7">
+                <p className="font-kanji text-[10px] uppercase tracking-[0.28em] text-vermillion-bright/75">
+                  Shinobi File
+                </p>
+                <h2
+                  id={`shinobi-modal-${c.id}`}
+                  className="font-display mt-1 text-2xl font-semibold leading-tight text-foreground sm:text-3xl"
+                >
+                  {c.name}
+                </h2>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/50">
+                  {c.village} · {c.team}
+                </p>
+              </div>
+
+              <div
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7"
+                style={{
+                  scrollbarColor:
+                    "var(--vermillion) color-mix(in srgb, var(--background) 74%, black 26%)",
+                }}
+              >
+                <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+                  <div className="flex flex-col items-center border-b border-gold-dim/20 pb-6 text-center lg:sticky lg:top-0 lg:self-start lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
+                    <div className="relative flex h-48 w-48 items-center justify-center rounded-lg border border-vermillion/30 bg-background/50 p-6 shadow-[inset_0_0_40px_rgba(0,0,0,0.28)]">
+                      <div
+                        className="pointer-events-none absolute inset-0 rounded-lg opacity-60"
+                        style={{
+                          background: `radial-gradient(circle at 50% 10%, ${c.accent}35, transparent 64%)`,
+                        }}
+                      />
                       <PixelNinja id={c.id} scale={12} active={true} anim={c.anim} name={c.name} team={c.team} village={c.village} clan={clanVal} />
                     </div>
                     
-                    <h2 className="font-display mt-4 text-xl font-bold text-foreground">
+                    <h3 className="font-display mt-4 text-xl font-bold text-foreground">
                       {c.name}
-                    </h2>
+                    </h3>
                     <p className="font-kanji mt-1 text-xs text-foreground/45 uppercase tracking-wider">
                       {c.short ?? c.name.split(" ")[0]}
                     </p>
@@ -141,12 +225,11 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                       </div>
                       <div>
                         <span className="text-foreground/40 block uppercase tracking-wider text-[9px]">Signature Jutsu</span>
-                        <span className="text-vermillion-bright font-semibold">{c.jutsu}</span>
+                        <span className="font-semibold text-vermillion-bright">{c.jutsu}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Right Column: Detailed Info */}
                   <div className="space-y-6">
                     {loadingDetails ? (
                       <div className="h-full flex flex-col items-center justify-center py-20 gap-3">
@@ -162,7 +245,7 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                           <h3 className="font-display text-xs uppercase tracking-[0.2em] text-gold border-b border-gold-dim/25 pb-1.5 mb-3 font-bold">
                             Personal Details
                           </h3>
-                          <div className="grid grid-cols-2 gap-4 text-[11px]">
+                          <div className="grid grid-cols-1 gap-4 text-[11px] sm:grid-cols-2">
                             {details.personal?.birthdate && (
                               <div>
                                 <span className="text-foreground/40 block uppercase tracking-wider text-[9px]">Birthdate</span>
@@ -211,7 +294,7 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                         </div>
 
                         {/* Nature Types & Jutsu */}
-                        <div className="grid sm:grid-cols-2 gap-6">
+                        <div className="grid gap-6 sm:grid-cols-2">
                           {details.natureType && details.natureType.length > 0 && (
                             <div>
                               <h3 className="font-display text-xs uppercase tracking-[0.2em] text-gold border-b border-gold-dim/25 pb-1.5 mb-2.5 font-bold">
@@ -250,11 +333,11 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                             <h3 className="font-display text-xs uppercase tracking-[0.2em] text-gold border-b border-gold-dim/25 pb-1.5 mb-3 font-bold">
                               Family & Relations
                             </h3>
-                            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[11px]">
+                            <div className="grid grid-cols-1 gap-x-6 gap-y-2 text-[11px] sm:grid-cols-2">
                               {Object.entries(details.family).map(([rel, name]) => (
-                                <div key={rel} className="flex justify-between border-b border-gold-dim/5 py-1">
-                                  <span className="text-foreground/40 capitalize">{rel}</span>
-                                  <span className="text-foreground font-semibold">{String(name)}</span>
+                                <div key={rel} className="flex min-w-0 justify-between gap-3 border-b border-gold-dim/10 py-1">
+                                  <span className="shrink-0 text-foreground/40 capitalize">{rel}</span>
+                                  <span className="min-w-0 text-right font-semibold text-foreground">{String(name)}</span>
                                 </div>
                               ))}
                             </div>
@@ -267,7 +350,7 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                             <h3 className="font-display text-xs uppercase tracking-[0.2em] text-gold border-b border-gold-dim/25 pb-1.5 mb-3 font-bold">
                               Debut Appearances
                             </h3>
-                            <div className="grid grid-cols-2 gap-4 text-[11px]">
+                            <div className="grid grid-cols-1 gap-4 text-[11px] sm:grid-cols-2">
                               {details.debut.manga && (
                                 <div>
                                   <span className="text-foreground/40 block uppercase tracking-wider text-[9px]">Manga Debut</span>
@@ -290,7 +373,7 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                             <h3 className="font-display text-xs uppercase tracking-[0.2em] text-gold border-b border-gold-dim/25 pb-1.5 mb-3 font-bold">
                               Voice Cast
                             </h3>
-                            <div className="grid grid-cols-2 gap-4 text-[11px]">
+                            <div className="grid grid-cols-1 gap-4 text-[11px] sm:grid-cols-2">
                               {details.voiceActors.japanese && (
                                 <div>
                                   <span className="text-foreground/40 block uppercase tracking-wider text-[9px]">Japanese VA</span>
@@ -317,7 +400,7 @@ export default function CharacterCard({ c }: { c: CharMeta & { _details?: any } 
                       </>
                     ) : (
                       <div className="h-full flex items-center justify-center text-xs text-foreground/40 py-12">
-                        Detailed archive scrolls for this shinobi are sealed in the Hokage's tower.
+                        Detailed archive scrolls for this shinobi are sealed in the Hokage&apos;s tower.
                       </div>
                     )}
                   </div>

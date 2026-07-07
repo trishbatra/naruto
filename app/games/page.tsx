@@ -27,6 +27,54 @@ const GAMES = [
     title: "Ichiraku Ramen Rush",
     blurb: "Mash to out-eat your rival before the timer runs out. Fastest chopsticks in the Leaf win.",
   },
+  {
+    href: "/games/signs",
+    kanji: "印",
+    title: "Weave the Signs",
+    blurb: "Memorise the hand-seal chain and weave it back. One slip and the jutsu fizzles.",
+  },
+  {
+    href: "/games/clones",
+    kanji: "影",
+    title: "Shadow Clone Smash",
+    blurb: "Smash the shadow clones before they vanish — but never hit the real ninja.",
+  },
+  {
+    href: "/games/kunai",
+    kanji: "刃",
+    title: "Kunai Reaction",
+    blurb: "Tap the instant the ring hits the gold. Perfect throws build streaks; misses cost a life.",
+  },
+  {
+    href: "/games/clash",
+    kanji: "衝",
+    title: "Jutsu Clash",
+    blurb: "Mash rapidly to win the ultimate chakra tug-of-war against your rival.",
+  },
+  {
+    href: "/games/sage",
+    kanji: "仙",
+    title: "Sage Mode Balance",
+    blurb: "Balance nature energy to achieve Sage Mode. Don't fall out of control or you'll turn to stone.",
+  },
+  {
+    href: "/games/scrollmatch",
+    kanji: "術",
+    title: "Scroll Match",
+    blurb: "Match elemental scrolls of Fire, Water, Earth, Lightning, and Wind to clear the grid.",
+  },
+  {
+    href: "/games/wallrun",
+    kanji: "走",
+    title: "Shinobi Wall Run",
+    blurb: "Run up giant trees, dodge hazards, and collect chakra scrolls for invincibility.",
+  },
+  {
+    href: "/games/defense",
+    kanji: "召",
+    title: "Summoning Sealing Defense",
+    blurb: "Summon Toads and place traps to defend the village gate from incoming rogue beasts.",
+  },
 ];
 
 export default function GamesHub() {
@@ -44,8 +92,9 @@ export default function GamesHub() {
           </h1>
           <BrushStroke className="mx-auto mt-4 h-2.5 w-64 text-vermillion/70" />
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-foreground/50">
-            Three quick games from the Hidden Leaf. Test your shinobi knowledge, settle a duel, or
-            challenge a rival to a bowl-eating showdown at Ichiraku.
+            Six quick games from the Hidden Leaf. Test your shinobi knowledge, settle a duel,
+            out-eat a rival at Ichiraku, weave hand seals, smash shadow clones, or land the
+            perfect kunai throw.
           </p>
         </div>
 
@@ -55,7 +104,7 @@ export default function GamesHub() {
               key={g.href}
               href={g.href}
               data-rasengan-target
-              className="group flex flex-col rounded-2xl border border-gold-dim/25 bg-[#0d0f16]/70 p-6 transition-all hover:-translate-y-1 hover:border-vermillion-bright"
+              className="group flex flex-col rounded-2xl border border-gold-dim/25 bg-[#182242]/70 p-6 transition-all hover:-translate-y-1 hover:border-vermillion-bright"
             >
               <span className="hanko flex h-12 w-12 items-center justify-center text-lg">{g.kanji}</span>
               <h2 className="font-display mt-4 text-xl font-semibold tracking-wide text-foreground">

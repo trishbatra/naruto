@@ -141,7 +141,7 @@ export default function ShinobiArchive() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search every Naruto character…"
-              className="w-full bg-[#0d0f16]/90 border border-gold-dim/40 rounded-lg px-5 py-3.5 text-sm text-foreground placeholder-foreground/35 focus:border-vermillion-bright focus:outline-none transition-colors shadow-inner font-kanji"
+              className="w-full bg-[#182242]/90 border border-gold-dim/40 rounded-lg px-5 py-3.5 text-sm text-foreground placeholder-foreground/35 focus:border-vermillion-bright focus:outline-none transition-colors shadow-inner font-kanji"
             />
             {searchQuery && (
               <button

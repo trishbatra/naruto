@@ -80,7 +80,7 @@ export default function QuizGame({ quiz }: { quiz: QuizState }) {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-gold-dim/25 bg-[#0d0f16]/70 p-6 text-center">
+      <div className="rounded-2xl border border-gold-dim/25 bg-[#182242]/70 p-6 text-center">
         <p className="font-display text-lg text-vermillion-bright">{question.prompt}</p>
         {question.mode === "silhouette" ? (
           <div className="mx-auto mt-4 grid h-24 w-20 place-items-end overflow-hidden [filter:brightness(0)_saturate(0)]">

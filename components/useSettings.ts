@@ -11,6 +11,12 @@ import { useEffect, useState } from "react";
 export type Settings = {
   /** the wandering pixel characters at the bottom of the page ("parade" in code) */
   villageLife: boolean;
+  /** backdrop of the hero rival duel — an id from DUEL_BACKDROPS */
+  duelBackdrop: string;
+  /** active character theme — an id from THEMES (see components/theme/themes.ts) */
+  theme: string;
+  /** the style of the click effect animation */
+  clickEffect: "rasengan" | "chidori" | "sharingan";
 };
 
 const KEY = "naruto:settings";
@@ -18,6 +24,9 @@ const EVENT = "naruto:settings-change";
 
 const DEFAULTS: Settings = {
   villageLife: true,
+  duelBackdrop: "valley",
+  theme: "naruto",
+  clickEffect: "rasengan",
 };
 
 function read(): Settings {

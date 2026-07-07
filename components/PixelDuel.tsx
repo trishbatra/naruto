@@ -6,6 +6,10 @@ import PixelStyles from "./pixel/PixelStyles";
 import DuelPicker from "./pixel/DuelPicker";
 import { Fighter, fighterFromMeta } from "./pixel/fighters";
 import { ROSTER } from "./pixel/roster";
+import { classifyJutsu } from "./jutsu/fx/classify";
+import JutsuVfx, { JutsuVfxStyles } from "./jutsu/fx/JutsuVfx";
+import { backdropById } from "./pixel/DuelBackdrops";
+import { useSettings } from "./useSettings";
 
 // deterministic scatter for spark directions (render must stay pure)
 function prand(n: number) {
@@ -16,74 +20,6 @@ function prand(n: number) {
 const byId = (id: string) => ROSTER.find((c) => c.id === id)!;
 const DEFAULT_LEFT = fighterFromMeta(byId("naruto"));
 const DEFAULT_RIGHT = fighterFromMeta(byId("sasuke"));
-
-/** A left-hand chakra orb (rasengan-style) tinted to the fighter's accent. */
-function ChakraOrb({ color }: { color: string }) {
-  return (
-    <div
-      className="h-10 w-10 rounded-full"
-      style={{
-        background: `radial-gradient(circle at 35% 35%, #fff, ${color} 45%, ${color}00 72%)`,
-        boxShadow: `0 0 16px 5px ${color}aa`,
-        animation: "duel-flick 0.12s steps(2, end) infinite",
-      }}
-    />
-  );
-}
-
-/** A chakra bolt (chidori/lightning-style) tinted to the fighter's accent. */
-function ChakraBolt({ color }: { color: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-11 w-11">
-      <path d="M13 1 L8 11 L12 11 L7 23 L17 9 L12.5 9 L17 1 Z" fill={color} />
-      <path
-        d="M4 8 L7 10 M20 14 L16 13 M5 18 L9 16"
-        stroke={color}
-        strokeWidth="1.2"
-        opacity="0.7"
-      />
-    </svg>
-  );
-}
-
-/** A small fireball (katon-style) tinted to the fighter's accent. */
-function ChakraFlame({ color }: { color: string }) {
-  return (
-    <div
-      className="h-12 w-12 rounded-full"
-      style={{
-        background: `radial-gradient(circle at 50% 62%, #fff3c0, ${color} 45%, rgba(120,30,10,0.5) 72%, transparent 82%)`,
-        boxShadow: `0 0 16px 5px ${color}aa`,
-        animation: "duel-flick 0.12s steps(2, end) infinite",
-      }}
-    />
-  );
-}
-
-type FxKind = "orb" | "bolt" | "flame";
-
-/**
- * Resolve a fighter's hand effect from THEIR signature jutsu — so the animation
- * follows the character, not the side. Naruto throws a spiralling orb wherever
- * he stands; Sasuke's hand crackles with lightning; a fire user hurls flame.
- */
-function effectFor(f: Fighter): { kind: FxKind; color: string } {
-  const all = f.jutsuList.join(" ").toLowerCase();
-  if (/rasengan|spiral|螺旋|tailed beast ball|bijudama|wind scythe/.test(all))
-    return { kind: "orb", color: "#7fc4ff" };
-  if (/chidori|lightning|raikiri|thunder|kirin|electric|千鳥|lariat|purple electricity/.test(all))
-    return { kind: "bolt", color: "#9fd0ff" };
-  if (/fire|flame|fireball|katon|amaterasu|phoenix|blaze|火|lava|scorch|ember/.test(all))
-    return { kind: "flame", color: "#ff8a3c" };
-  // fall back to a chakra orb in the character's own accent colour
-  return { kind: "orb", color: f.accent };
-}
-
-function FighterFX({ kind, color }: { kind: FxKind; color: string }) {
-  if (kind === "bolt") return <ChakraBolt color={color} />;
-  if (kind === "flame") return <ChakraFlame color={color} />;
-  return <ChakraOrb color={color} />;
-}
 
 /**
  * The hero scene: two pixel shinobi clash at the Valley of the End in a fast,
@@ -97,12 +33,18 @@ export default function PixelDuel() {
   const [right, setRight] = useState<Fighter>(DEFAULT_RIGHT);
   const [round, setRound] = useState(0);
   const [picker, setPicker] = useState<"left" | "right" | null>(null);
+  const [settings] = useSettings();
+  const backdrop = backdropById(settings.duelBackdrop);
 
   const nName = left.jutsuList[round % left.jutsuList.length];
   const sName = right.jutsuList[round % right.jutsuList.length];
-  const lfx = effectFor(left);
-  const rfx = effectFor(right);
-  const burst: [string, string] = [lfx.color, rfx.color];
+  // the hand effect tracks the EXACT jutsu being called this round — a fighter
+  // cycling Rasengan → Sage Mode → Bijūdama changes effect every clash
+  const lfx = classifyJutsu(nName, left.accent);
+  const rfx = classifyJutsu(sName, right.accent);
+  // near-black palettes (Amaterasu) spark with their hot core instead
+  const sparkOf = (s: typeof lfx) => (s.kind === "amaterasu" ? s.core : s.color);
+  const burst: [string, string] = [sparkOf(lfx), sparkOf(rfx)];
 
   // advance to the next jutsu each time the loop restarts (fighters apart)
   const onLoop = (e: React.AnimationEvent) => {
@@ -113,6 +55,7 @@ export default function PixelDuel() {
   return (
     <div className="duel-stage relative h-[380px] w-full select-none sm:h-[460px]">
       <PixelStyles />
+      <JutsuVfxStyles />
       <style>{`
         .duel-n { --home: -150px; --hit: -30px; }
         .duel-s { --home: 150px; --hit: 30px; }
@@ -225,43 +168,15 @@ export default function PixelDuel() {
         }
       `}</style>
 
-      {/* ---- location backdrop: the Valley of the End ---- */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* pale moon */}
-        <div
-          className="absolute left-[62%] top-4 h-24 w-24 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(240,230,200,0.42), rgba(240,230,200,0.12) 60%, transparent 72%)",
-          }}
-        />
-        {/* waterfall pouring behind the fighters */}
-        <div
-          className="absolute left-1/2 top-14 h-[68%] w-14 -translate-x-1/2"
-          style={{
-            background:
-              "repeating-linear-gradient(to bottom, rgba(184,214,238,0.16) 0 6px, rgba(140,180,215,0.05) 6px 12px)",
-            filter: "blur(1px)",
-            animation: "duel-water 0.45s linear infinite",
-          }}
-        />
-        {/* cliff silhouettes + water */}
-        <svg
-          className="absolute inset-0 h-full w-full"
-          viewBox="0 0 400 300"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <polygon points="0,300 0,80 55,115 92,70 120,135 150,300" fill="#0b0d15" />
-          <polygon points="400,300 400,80 345,115 308,70 280,135 250,300" fill="#0b0d15" />
-          <rect x="0" y="255" width="400" height="45" fill="#090b11" />
-        </svg>
+      {/* ---- location backdrop: user-selectable on /settings ---- */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+        <backdrop.Scene />
       </div>
 
       <div className="duel-shake absolute inset-0" onAnimationIteration={onLoop}>
         {/* ledge the rivals stand on */}
-        <div className="absolute bottom-10 left-1/2 h-16 w-[125%] -translate-x-1/2 rounded-[100%] bg-[#0b0d14]" />
-        <div className="absolute bottom-[4.6rem] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gold-dim/25" />
+        <div className="absolute bottom-10 left-1/2 h-16 w-[125%] -translate-x-1/2 rounded-[100%] bg-[#141b30]/90" />
+        <div className="absolute bottom-[4.6rem] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gold-dim/40" />
 
         {/* jutsu name calls */}
         <span
@@ -291,7 +206,7 @@ export default function PixelDuel() {
               clan={left.clan}
             />
             <div className="duel-orb absolute -right-4 top-[52%]">
-              <FighterFX kind={lfx.kind} color={lfx.color} />
+              <JutsuVfx spec={lfx} size={46} />
             </div>
           </div>
         </div>
@@ -310,7 +225,7 @@ export default function PixelDuel() {
               clan={right.clan}
             />
             <div className="duel-orb absolute -left-5 top-[50%]">
-              <FighterFX kind={rfx.kind} color={rfx.color} />
+              <JutsuVfx spec={rfx} size={46} />
             </div>
           </div>
         </div>

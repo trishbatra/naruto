@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { VillageCrest, VillageType } from "./crests";
+import { VILLAGES } from "@/data/villages";
 import PixelNinja from "./pixel/PixelNinja";
 import PixelStyles from "./pixel/PixelStyles";
 import { ROSTER } from "./pixel/roster";
@@ -10,93 +11,6 @@ import SectionTitle from "./SectionTitle";
 import VillageAmbience from "./villages/VillageAmbience";
 import { useRasengan } from "./rasengan/RasenganProvider";
 import { playVillage } from "./rasengan/sound";
-
-type Village = {
-  type: VillageType;
-  banner: string; // vertical banner kanji
-  name: string;
-  jp: string;
-  romaji: string;
-  nation: string;
-  nationJp: string;
-  kage: string;
-  element: { kanji: string; label: string };
-  accent: string;
-  blurb: string;
-};
-
-const VILLAGES: Village[] = [
-  {
-    type: "leaf",
-    banner: "LEAF",
-    name: "Hidden Leaf",
-    jp: "Village Hidden in the Leaves",
-    romaji: "Konohagakure",
-    nation: "Land of Fire",
-    nationJp: "FIRE",
-    kage: "Hokage",
-    element: { kanji: "F", label: "Fire" },
-    accent: "#4f9d54",
-    blurb:
-      "Strongest of the five great villages and home of Team 7. Its shinobi are bound by the Will of Fire — the belief that the village is one family worth dying for.",
-  },
-  {
-    type: "sand",
-    banner: "SAND",
-    name: "Hidden Sand",
-    jp: "Village Hidden in the Sand",
-    romaji: "Sunagakure",
-    nation: "Land of Wind",
-    nationJp: "WIND",
-    kage: "Kazekage",
-    element: { kanji: "W", label: "Wind" },
-    accent: "#d7a13f",
-    blurb:
-      "A village of puppet masters hidden deep in the desert. Home of Gaara, who rose from feared jinchūriki to the youngest Kazekage in its history.",
-  },
-  {
-    type: "mist",
-    banner: "MIST",
-    name: "Hidden Mist",
-    jp: "Village Hidden in the Mist",
-    romaji: "Kirigakure",
-    nation: "Land of Water",
-    nationJp: "WATER",
-    kage: "Mizukage",
-    element: { kanji: "A", label: "Water" },
-    accent: "#3fa6a6",
-    blurb:
-      "Once called the Bloody Mist for its brutal graduation trials. Birthplace of the Seven Ninja Swordsmen and their legendary blades.",
-  },
-  {
-    type: "cloud",
-    banner: "CLOUD",
-    name: "Hidden Cloud",
-    jp: "Village Hidden in the Clouds",
-    romaji: "Kumogakure",
-    nation: "Land of Lightning",
-    nationJp: "LIGHTNING",
-    kage: "Raikage",
-    element: { kanji: "L", label: "Lightning" },
-    accent: "#7d88d6",
-    blurb:
-      "A fortress raised among mountain peaks and thunderheads. A village of raw power, home to Killer B and the ever-charging Raikage.",
-  },
-  {
-    type: "stone",
-    banner: "STONE",
-    name: "Hidden Stone",
-    jp: "Village Hidden in the Stones",
-    romaji: "Iwagakure",
-    nation: "Land of Earth",
-    nationJp: "EARTH",
-    kage: "Tsuchikage",
-    element: { kanji: "E", label: "Earth" },
-    accent: "#bb8353",
-    blurb:
-      "A rugged stronghold carved into sheer cliffs. Proud, stubborn and unbreakable — home of Deidara and the diminutive, immovable Tsuchikage.",
-  },
-];
 
 export default function VillagesSection() {
   const [hovered, setHovered] = useState<VillageType | null>(null);
@@ -231,7 +145,7 @@ export default function VillagesSection() {
                     <span
                       className="pointer-events-none absolute -bottom-px left-0 h-2 w-full"
                       style={{
-                        background: `#0b0d14`,
+                        background: `#141d3a`,
                         clipPath:
                           "polygon(0 0,10% 100%,20% 0,30% 100%,40% 0,50% 100%,60% 0,70% 100%,80% 0,90% 100%,100% 0)",
                       }}

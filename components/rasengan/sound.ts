@@ -1,8 +1,12 @@
-// Synthesized rasengan SFX via the Web Audio API — no audio assets required.
+// Audio assets are preferred when present; Web Audio remains as a fallback.
 // The AudioContext is created lazily on the first (user-gesture) call.
 
 let ctx: AudioContext | null = null;
 let muted = false;
+const RASENGAN_SOUND = "/sound/rasengan.mp3";
+const JUTSU_SOUND = "/sound/jutsu.mp3";
+const CHIDORI_SOUND = "/sound/chidori.mp3";
+const SHARINGAN_SOUND = "/sound/sharingan.mp3";
 
 if (typeof window !== "undefined") {
   muted = window.localStorage.getItem("naruto-muted") === "1";
@@ -40,8 +44,37 @@ function noiseBuffer(c: AudioContext, dur: number) {
   return buf;
 }
 
+function playAsset(src: string, volume: number, fallback: () => void) {
+  if (typeof window === "undefined") return false;
+  const audio = new Audio(src);
+  audio.preload = "auto";
+  audio.volume = volume;
+  audio.play().catch(() => fallback());
+  return true;
+}
+
 /** Swirling chakra whoosh — plays while the rasengan flies in. */
 export function playWhoosh() {
+  if (muted) return;
+  if (playAsset(RASENGAN_SOUND, 0.72, playSynthWhoosh)) return;
+  playSynthWhoosh();
+}
+
+/** Crackling electrical chidori sound. */
+export function playChidori() {
+  if (muted) return;
+  if (playAsset(CHIDORI_SOUND, 0.72, () => playJutsu("lightning"))) return;
+  playJutsu("lightning");
+}
+
+/** Eerie Sharingan genjutsu sound. */
+export function playSharingan() {
+  if (muted) return;
+  if (playAsset(SHARINGAN_SOUND, 0.72, () => playJutsu("genjutsu"))) return;
+  playJutsu("genjutsu");
+}
+
+function playSynthWhoosh() {
   if (muted) return;
   const c = ac();
   if (!c) return;
@@ -87,6 +120,12 @@ export function playWhoosh() {
 
 /** Impact burst — plays the instant the rasengan connects. */
 export function playImpact() {
+  if (muted) return;
+  if (playAsset(JUTSU_SOUND, 0.78, playSynthImpact)) return;
+  playSynthImpact();
+}
+
+function playSynthImpact() {
   if (muted) return;
   const c = ac();
   if (!c) return;
@@ -164,7 +203,24 @@ export function playFizzle() {
   lfo.stop(now + 0.3);
 }
 
-export type JutsuSound = "fire" | "lightning" | "rasengan" | "clone" | "summon" | "transform";
+/** Every jutsu visual archetype — one sound flavour (and one FX family) each. */
+export type JutsuSound =
+  | "fire"
+  | "lightning"
+  | "rasengan"
+  | "clone"
+  | "summon"
+  | "transform"
+  | "amaterasu"
+  | "water"
+  | "wind"
+  | "earth"
+  | "sand"
+  | "shadow"
+  | "genjutsu"
+  | "susanoo"
+  | "taijutsu"
+  | "kamui";
 
 /** Big signature boom when a jutsu resolves — flavoured per element. */
 export function playJutsu(kind: JutsuSound) {
@@ -179,7 +235,7 @@ export function playJutsu(kind: JutsuSound) {
   const bg = c.createGain();
   body.connect(bg).connect(c.destination);
 
-  if (kind === "fire") {
+  if (kind === "fire" || kind === "amaterasu") {
     // roaring filtered-noise whoosh + low rumble
     body.frequency.setValueAtTime(140, now);
     body.frequency.exponentialRampToValueAtTime(48, now + 0.6);
@@ -224,9 +280,148 @@ export function playJutsu(kind: JutsuSound) {
     src.connect(hp).connect(ng).connect(c.destination);
     src.start(now);
     src.stop(now + 0.4);
-  } else if (kind === "rasengan") {
+  } else if (kind === "rasengan" || kind === "taijutsu") {
     playImpact();
+    if (kind === "taijutsu") playWhoosh();
     return;
+  } else if (kind === "water") {
+    // deep liquid surge — lowpassed noise swell + two sinking droplets
+    body.frequency.setValueAtTime(110, now);
+    body.frequency.exponentialRampToValueAtTime(40, now + 0.5);
+    bg.gain.setValueAtTime(0.3, now);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    body.start(now);
+    body.stop(now + 0.55);
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(c, 0.9);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1400, now);
+    lp.frequency.exponentialRampToValueAtTime(260, now + 0.85);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(0.34, now + 0.12);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    src.connect(lp).connect(ng).connect(c.destination);
+    src.start(now);
+    src.stop(now + 0.95);
+    [640, 460].forEach((f, i) => {
+      const t = now + 0.3 + i * 0.16;
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.5, t + 0.16);
+      const og = c.createGain();
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(og).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.22);
+    });
+  } else if (kind === "wind" || kind === "sand") {
+    // slicing gale — bright bandpass sweep (grittier + slower for sand)
+    body.frequency.setValueAtTime(120, now);
+    bg.gain.setValueAtTime(0.14, now);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+    body.start(now);
+    body.stop(now + 0.4);
+    const dur = kind === "sand" ? 1.0 : 0.7;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(c, dur);
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = kind === "sand" ? 0.8 : 3.5;
+    bp.frequency.setValueAtTime(kind === "sand" ? 420 : 900, now);
+    bp.frequency.exponentialRampToValueAtTime(kind === "sand" ? 2100 : 3400, now + dur * 0.55);
+    bp.frequency.exponentialRampToValueAtTime(500, now + dur);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(0.3, now + 0.09);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp).connect(ng).connect(c.destination);
+    src.start(now);
+    src.stop(now + dur + 0.05);
+  } else if (kind === "earth") {
+    // ground-splitting rumble + rock thuds
+    body.frequency.setValueAtTime(80, now);
+    body.frequency.exponentialRampToValueAtTime(34, now + 0.7);
+    bg.gain.setValueAtTime(0.42, now);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+    body.start(now);
+    body.stop(now + 0.75);
+    const rum = c.createBufferSource();
+    rum.buffer = noiseBuffer(c, 0.8);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 200;
+    const rg = c.createGain();
+    rg.gain.setValueAtTime(0.34, now);
+    rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+    rum.connect(lp).connect(rg).connect(c.destination);
+    rum.start(now);
+    rum.stop(now + 0.85);
+    [140, 100].forEach((f, i) => {
+      const t = now + 0.1 + i * 0.18;
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.4, t + 0.16);
+      const og = c.createGain();
+      og.gain.setValueAtTime(0.3, t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(og).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.2);
+    });
+  } else if (kind === "shadow" || kind === "genjutsu" || kind === "kamui") {
+    // eerie detuned drone that bends downward — unease, not impact
+    body.frequency.setValueAtTime(kind === "kamui" ? 320 : 220, now);
+    body.frequency.exponentialRampToValueAtTime(55, now + 0.9);
+    bg.gain.setValueAtTime(0.0001, now);
+    bg.gain.exponentialRampToValueAtTime(0.26, now + 0.08);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    body.start(now);
+    body.stop(now + 0.95);
+    const o2 = c.createOscillator();
+    o2.type = "triangle";
+    o2.frequency.setValueAtTime(kind === "kamui" ? 480 : 331, now);
+    o2.frequency.exponentialRampToValueAtTime(83, now + 0.9);
+    const g2 = c.createGain();
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.exponentialRampToValueAtTime(0.12, now + 0.1);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 7;
+    const lfg = c.createGain();
+    lfg.gain.value = 20;
+    lfo.connect(lfg).connect(o2.frequency);
+    o2.connect(g2).connect(c.destination);
+    lfo.start(now);
+    o2.start(now);
+    o2.stop(now + 0.9);
+    lfo.stop(now + 0.9);
+  } else if (kind === "susanoo") {
+    // colossal swelling gong + slow rumble — something vast materialising
+    body.frequency.setValueAtTime(52, now);
+    body.frequency.exponentialRampToValueAtTime(38, now + 1.1);
+    bg.gain.setValueAtTime(0.0001, now);
+    bg.gain.exponentialRampToValueAtTime(0.46, now + 0.12);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+    body.start(now);
+    body.stop(now + 1.2);
+    [104, 156, 208].forEach((f, i) => {
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, now);
+      const og = c.createGain();
+      og.gain.setValueAtTime(0.0001, now);
+      og.gain.exponentialRampToValueAtTime(0.1 / (i + 1), now + 0.15);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      o.connect(og).connect(c.destination);
+      o.start(now);
+      o.stop(now + 1.1);
+    });
   } else if (kind === "clone") {
     // airy triple "poof"
     body.frequency.setValueAtTime(220, now);
@@ -445,4 +640,3 @@ export function playCollect() {
     osc.stop(t + 0.34);
   });
 }
-

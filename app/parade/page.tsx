@@ -127,7 +127,7 @@ export default function ParadeStudio() {
         )}
 
         {/* composer */}
-        <section className="mt-14 space-y-10 rounded-2xl border border-gold-dim/25 bg-[#0d0f16]/70 p-6 shadow-inner sm:p-8">
+        <section className="mt-14 space-y-10 rounded-2xl border border-gold-dim/25 bg-[#182242]/70 p-6 shadow-inner sm:p-8">
           {/* step 1 — cast */}
           <div>
             <StepHeader n="01" title="Choose your cast" hint="optional" />
@@ -186,7 +186,7 @@ export default function ParadeStudio() {
               onChange={(e) => setScenario(e.target.value)}
               rows={3}
               placeholder="e.g. I want a parade with just Kakashi, and he keeps stopping to read his book while everyone waits…"
-              className="font-kanji w-full resize-none rounded-lg border border-gold-dim/40 bg-[#0d0f16]/90 px-4 py-3 text-sm leading-relaxed text-foreground placeholder-foreground/30 shadow-inner transition-colors focus:border-vermillion-bright focus:outline-none"
+              className="font-kanji w-full resize-none rounded-lg border border-gold-dim/40 bg-[#182242]/90 px-4 py-3 text-sm leading-relaxed text-foreground placeholder-foreground/30 shadow-inner transition-colors focus:border-vermillion-bright focus:outline-none"
             />
             <div className="mt-3 flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
@@ -297,7 +297,7 @@ export default function ParadeStudio() {
                 {result.scenes.map((scene, si) => (
                   <div
                     key={scene.id}
-                    className="rounded-xl border border-gold-dim/20 bg-[#0d0f16]/60 p-4"
+                    className="rounded-xl border border-gold-dim/20 bg-[#182242]/60 p-4"
                   >
                     <div className="mb-3 flex items-center gap-2">
                       <span className="hanko flex h-6 min-w-6 items-center justify-center px-1.5 text-[9px] font-semibold">

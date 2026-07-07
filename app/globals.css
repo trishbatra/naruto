@@ -7,22 +7,171 @@
 }
 
 :root {
-  /* palette tuned to Naruto's outfit: orange jumpsuit + navy blue + silver */
-  --background: #0b0d14;
-  --foreground: #efe6d4;
-  --ink: #12131c;
-  --ink-soft: #171826;
-  --vermillion: #ef7d1a; /* orange (primary accent) */
-  --vermillion-bright: #ff8f33;
-  --gold: #c2a35a;
-  --gold-dim: #7a6a48;
-  --navy: #24408f;
-  --navy-bright: #3a63c9;
-  --paper: #ece1cb;
+  /* Default = NARUTO. Outfit read: orange jacket/pants, blue headband/sandals,
+     white collar, blond hair. The page sits on dark headband navy so the orange
+     can own the action color without turning the whole UI brown.
+     (Mirrored by [data-theme="naruto"] below; kept here so no-JS/SSR matches.) */
+  --background: #111827;
+  --foreground: #fff1d9;
+  --ink: #1b2437;
+  --ink-soft: #253149;
+  --vermillion: #f47a20; /* orange jacket */
+  --vermillion-bright: #ff9b3d;
+  --gold: #f4c64f; /* blond hair */
+  --gold-dim: #a97834;
+  --navy: #244f9f; /* headband blue */
+  --navy-bright: #4d78d6;
+  --paper: #f2e7d0;
   --paper-ink: #2a211a;
-  --chakra-blue: #4dc3ff;
-  --chakra-deep: #1663c7;
-  --naruto-orange: #ef8f3a;
+  --chakra-blue: #6fd0ff;
+  --chakra-deep: #1e74d8;
+  --naruto-orange: #f47a20;
+  /* signature glow — a wide ambient wash keyed to the character's aura,
+     picked up by NinjaBackground and the hero. */
+  --aura: #f47a20;
+  --aura-soft: rgba(244, 122, 32, 0.07);
+}
+
+/* ============================================================================
+   CHARACTER THEMES
+   Each shinobi re-skins the whole shrine through the same semantic tokens the
+   rest of the app already consumes (--vermillion is the primary accent used
+   ~130 places, --chakra the energy/jutsu glow, --gold the ink/borders, etc.).
+   Palettes are drawn from each character's canonical outfit & signature jutsu.
+   The active theme is set on <html data-theme="…"> before paint (see layout).
+   ========================================================================= */
+
+/* NARUTO — orange jacket/pants, blue headband/sandals, white collar, blond hair. */
+:root[data-theme="naruto"] {
+  --background: #111827; --foreground: #fff1d9;
+  --ink: #1b2437; --ink-soft: #253149;
+  --vermillion: #f47a20; --vermillion-bright: #ff9b3d;
+  --gold: #f4c64f; --gold-dim: #a97834;
+  --navy: #244f9f; --navy-bright: #4d78d6;
+  --chakra-blue: #6fd0ff; --chakra-deep: #1d70cf;
+  --naruto-orange: #f47a20;
+  --aura: #f47a20; --aura-soft: rgba(244, 122, 32, 0.07);
+}
+
+/* SASUKE — navy/white Part I kit and Part II blue cloth + purple rope belt. */
+:root[data-theme="sasuke"] {
+  --background: #0b1020; --foreground: #eef2ff;
+  --ink: #11182b; --ink-soft: #19233c;
+  --vermillion: #3f5f9d; --vermillion-bright: #6f8fda;
+  --gold: #d8dee8; --gold-dim: #7b8499;
+  --navy: #6f54b8; --navy-bright: #9a7ee2;
+  --chakra-blue: #8ad9ff; --chakra-deep: #2d72dc;
+  --naruto-orange: #c43b48;
+  --aura: #5d6fbf; --aura-soft: rgba(93, 111, 191, 0.08);
+}
+
+/* KAKASHI — green Konoha flak jacket over dark blue infantry clothing, silver hair. */
+:root[data-theme="kakashi"] {
+  --background: #101820; --foreground: #edf2e8;
+  --ink: #17212a; --ink-soft: #202d36;
+  --vermillion: #6f8f4e; --vermillion-bright: #92ad69;
+  --gold: #cbd3d9; --gold-dim: #858d8d;
+  --navy: #283a5c; --navy-bright: #4c6696;
+  --chakra-blue: #95d8ff; --chakra-deep: #3977bf;
+  --naruto-orange: #c7493e;
+  --aura: #8fb35f; --aura-soft: rgba(143, 179, 95, 0.07);
+}
+
+/* SAKURA — red qipao/top, pink hair/protectors, black gloves, medical green. */
+:root[data-theme="sakura"] {
+  --background: #241018; --foreground: #ffeef2;
+  --ink: #341621; --ink-soft: #421c2a;
+  --vermillion: #d82f4b; --vermillion-bright: #ff5b75;
+  --gold: #f2a0b8; --gold-dim: #a15a6c;
+  --navy: #5fe0a5; --navy-bright: #8cf4c3;
+  --chakra-blue: #66e3aa; --chakra-deep: #1f9d75;
+  --naruto-orange: #d82f4b;
+  --aura: #e85a78; --aura-soft: rgba(232, 90, 120, 0.07);
+}
+
+/* ROCK LEE — green jumpsuit, orange leg warmers, red belt protector, bandages. */
+:root[data-theme="rocklee"] {
+  --background: #08170d; --foreground: #f2f7e8;
+  --ink: #102719; --ink-soft: #173623;
+  --vermillion: #2db653; --vermillion-bright: #56dc79;
+  --gold: #e2c68b; --gold-dim: #927749;
+  --navy: #f27a28; --navy-bright: #ff9a43;
+  --chakra-blue: #8ef2a2; --chakra-deep: #1b9e50;
+  --naruto-orange: #f27a28;
+  --aura: #35bf5b; --aura-soft: rgba(53, 191, 91, 0.07);
+}
+
+/* MIGHT GUY — green jumpsuit/flak jacket, orange-striped leg warmers, red belt. */
+:root[data-theme="mightguy"] {
+  --background: #0b160d; --foreground: #f2f3e8;
+  --ink: #152319; --ink-soft: #1f3325;
+  --vermillion: #3c9f48; --vermillion-bright: #64c66a;
+  --gold: #e7c475; --gold-dim: #8d7440;
+  --navy: #f06b2d; --navy-bright: #ff8a45;
+  --chakra-blue: #ff7040; --chakra-deep: #d9472f;
+  --naruto-orange: #f06b2d;
+  --aura: #3c9f48; --aura-soft: rgba(60, 159, 72, 0.07);
+}
+
+/* MADARA — crimson armour, blue Uchiha mantle/pants, light-brown obi/gunbai. */
+:root[data-theme="madara"] {
+  --background: #100b14; --foreground: #f4e9ec;
+  --ink: #1b1018; --ink-soft: #28151e;
+  --vermillion: #a9252d; --vermillion-bright: #d0444a;
+  --gold: #b9824d; --gold-dim: #745033;
+  --navy: #263a66; --navy-bright: #52699d;
+  --chakra-blue: #9d73e6; --chakra-deep: #5a36ad;
+  --naruto-orange: #a9252d;
+  --aura: #8d68d8; --aura-soft: rgba(141, 104, 216, 0.07);
+}
+
+/* ITACHI — black Akatsuki cloak, red clouds/ring, navy underlayers, tan pants. */
+:root[data-theme="itachi"] {
+  --background: #060607; --foreground: #eee9e9;
+  --ink: #101113; --ink-soft: #191a1d;
+  --vermillion: #c8262d; --vermillion-bright: #ef3f45;
+  --gold: #aa8a60; --gold-dim: #66523b;
+  --navy: #25344f; --navy-bright: #445e87;
+  --chakra-blue: #ff5458; --chakra-deep: #b51624;
+  --naruto-orange: #c8262d;
+  --aura: #c8262d; --aura-soft: rgba(200, 38, 45, 0.07);
+}
+
+/* MINATO — white Hokage haori, red flame hem, green flak jacket, blue protector. */
+:root[data-theme="minato"] {
+  --background: #141b28; --foreground: #fff8e9;
+  --ink: #1b2634; --ink-soft: #253243;
+  --vermillion: #e64a2e; --vermillion-bright: #ff6a3d;
+  --gold: #f4d05f; --gold-dim: #a68842;
+  --navy: #2c4f92; --navy-bright: #557ad0;
+  --chakra-blue: #69d2ff; --chakra-deep: #2578dd;
+  --naruto-orange: #f07d2e;
+  --aura: #f4d05f; --aura-soft: rgba(244, 208, 95, 0.07);
+}
+
+/* THIRD HOKAGE (Hiruzen) — red full-length kimono, white sash, Hokage hat, smoke grey. */
+:root[data-theme="thirdhokage"] {
+  --background: #1a0e0b; --foreground: #f6ead8;
+  --ink: #2a1510; --ink-soft: #381c15;
+  --vermillion: #b83a2e; --vermillion-bright: #e2573f;
+  --gold: #dfb864; --gold-dim: #8f713e;
+  --navy: #59606d; --navy-bright: #858e9c;
+  --chakra-blue: #ff9c4d; --chakra-deep: #c65323;
+  --naruto-orange: #c64a32;
+  --aura: #d8ae54; --aura-soft: rgba(216, 174, 84, 0.07);
+}
+
+/* Ease the re-skin so switching themes feels like a jutsu, not a page reload.
+   Applied only for the ~600ms the runtime holds `.theme-shift` on <html>, so
+   normal hovers keep their own timings. Scoped to color-bearing properties. */
+.theme-shift body,
+.theme-shift body * {
+  transition: background-color 0.55s ease, border-color 0.55s ease,
+    color 0.55s ease, fill 0.45s ease, box-shadow 0.55s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-shift body,
+  .theme-shift body * { transition: none !important; }
 }
 
 @theme inline {
@@ -78,9 +227,9 @@ button, a, [role="tab"] {
 }
 
 ::-webkit-scrollbar { width: 9px; }
-::-webkit-scrollbar-track { background: #0c0906; }
+::-webkit-scrollbar-track { background: #111a33; }
 ::-webkit-scrollbar-thumb {
-  background: #3a2e20;
+  background: #34426e;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--vermillion); }
@@ -230,3 +379,47 @@ body.shake {
 @media (prefers-reduced-motion: reduce) {
   body.shake { animation: none; }
 }
+
+/* ---------- chidori ball ---------- */
+.chidori-ball {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e0f2fe 25%, #7dd3fc 60%, #0284c7 100%);
+  box-shadow:
+    0 0 24px 8px rgba(56, 189, 248, 0.85),
+    0 0 50px 20px rgba(255, 255, 255, 0.7);
+  animation: chidori-jitter 0.08s linear infinite;
+}
+@keyframes chidori-jitter {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-2px, 1px) scale(0.96); }
+  50% { transform: translate(1px, -2px) scale(1.04); }
+  75% { transform: translate(2px, 2px) scale(0.98); }
+}
+.chidori-ball::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #ffffff 20deg,
+    transparent 40deg,
+    #7dd3fc 80deg,
+    transparent 120deg,
+    #ffffff 160deg,
+    transparent 180deg,
+    #38bdf8 220deg,
+    transparent 260deg,
+    #ffffff 300deg,
+    transparent 320deg
+  );
+  animation: rasengan-swirl 0.15s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 20%, black 35%, black 65%, transparent 75%);
+  mask: radial-gradient(circle, transparent 20%, black 35%, black 65%, transparent 75%);
+}
+
+/* ---------- sharingan overlay ---------- */
+.sharingan-eye {
+  filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.7));
+}
+

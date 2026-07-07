@@ -74,7 +74,7 @@ export function useDuel(): DuelState {
   );
 
   const act = useCallback(
-    (action: DuelAction) => {
+    (action: DuelAction, jutsu?: string) => {
       if (status !== "fighting" || busy) return;
       const p0 = playerRef.current;
       const e0 = enemyRef.current;
@@ -83,7 +83,7 @@ export function useDuel(): DuelState {
       setBusy(true);
 
       // --- player's turn resolves immediately ---
-      const pr = resolveAction("player", action, p0, e0);
+      const pr = resolveAction("player", action, p0, e0, jutsu);
       setP(pr.attacker);
       setE(pr.defender);
       pushEvent(pr.event);

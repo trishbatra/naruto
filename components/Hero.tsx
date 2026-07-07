@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 import PixelDuel from "./PixelDuel";
-import RasenganButton from "./rasengan/RasenganButton";
+
+import { useSettings } from "./useSettings";
 
 const fadeUp = {
   initial: { opacity: 0, y: 26 },
@@ -10,8 +11,8 @@ const fadeUp = {
 };
 
 export default function Hero() {
-  const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const [settings, set] = useSettings();
+  const currentEffect = settings.clickEffect || "rasengan";
 
   return (
     <section
@@ -57,36 +58,51 @@ export default function Hero() {
           className="rule-gold mt-7 w-64"
         />
 
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.6, duration: 0.7 }}
-          className="mt-10 flex flex-wrap items-center gap-4"
-        >
-          <RasenganButton
-            onAction={() => scrollTo("shinobi")}
-            className="group relative bg-vermillion px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#f5ead2] transition-colors hover:bg-vermillion-bright"
-          >
-            <span className="font-kanji mr-3 text-xs tracking-normal">NIN</span>
-            Meet the Shinobi
-          </RasenganButton>
-
-          <RasenganButton
-            onAction={() => scrollTo("jutsu")}
-            className="border border-gold-dim/60 px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-gold transition-colors hover:border-gold hover:text-foreground"
-          >
-            <span className="font-kanji mr-3 text-xs tracking-normal">JUT</span>
-            Learn the Jutsu
-          </RasenganButton>
-        </motion.div>
-
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.4, duration: 0.8 }}
-          className="mt-8 text-xs tracking-wide text-foreground/30"
+          transition={{ delay: 1.2, duration: 0.8 }}
+          className="mt-10 text-xs tracking-wide text-foreground/40"
         >
-          click anywhere — the chakra answers
+          scroll to explore · click anywhere — the chakra answers
         </motion.p>
+
+        {/* Click Effect Selector */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.3, duration: 0.8 }}
+          className="mt-6 flex flex-wrap gap-2 justify-center lg:justify-start"
+        >
+          <span className="text-[10px] uppercase tracking-[0.2em] text-foreground/30 self-center mr-2">Click Effect:</span>
+          {(["rasengan", "chidori", "sharingan"] as const).map((eff) => {
+            const active = currentEffect === eff;
+            const labels = {
+              rasengan: "Rasengan 螺旋",
+              chidori: "Chidori 千鳥",
+              sharingan: "Sharingan 写輪",
+            };
+            const activeColors = {
+              rasengan: "border-[#4dc3ff] text-[#4dc3ff] shadow-[0_0_12px_rgba(77,195,255,0.35)]",
+              chidori: "border-[#7dd3fc] text-[#7dd3fc] shadow-[0_0_12px_rgba(125,211,252,0.35)]",
+              sharingan: "border-[#ef4444] text-[#ef4444] shadow-[0_0_12px_rgba(239,68,68,0.35)]",
+            };
+
+            return (
+              <button
+                key={eff}
+                onClick={() => set("clickEffect", eff)}
+                className={`px-3 py-1.5 rounded-lg border text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer bg-black/20 outline-none ${
+                  active
+                    ? activeColors[eff]
+                    : "border-gold-dim/20 text-foreground/50 hover:border-gold-dim/60 hover:text-foreground/80"
+                }`}
+              >
+                {labels[eff]}
+              </button>
+            );
+          })}
+        </motion.div>
       </div>
 
       {/* ---- right: the endless rival duel ---- */}

@@ -54,8 +54,12 @@ export type DuelState = {
   // ---- actions ----
   /** Pick your fighter (enemy is chosen automatically) and begin. */
   choose: (fighterId: string) => void;
-  /** Take your turn; the enemy responds automatically after a beat. */
-  act: (action: DuelAction) => void;
+  /**
+   * Take your turn; the enemy responds automatically after a beat.
+   * A strike may name the jutsu to throw (from the fighter's jutsuList);
+   * omitted, one is picked at random.
+   */
+  act: (action: DuelAction, jutsu?: string) => void;
   /** Back to the fighter-select screen. */
   restart: () => void;
 };

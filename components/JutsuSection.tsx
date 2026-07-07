@@ -1,14 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import SectionTitle from "./SectionTitle";
 import SealTyper from "./jutsu/SealTyper";
 import JutsuFX from "./jutsu/JutsuFX";
 import JutsuAura from "./jutsu/JutsuAura";
-import type { JutsuSound } from "./rasengan/sound";
+import type { JutsuKind } from "./jutsu/fx/classify";
+import PixelStyles from "./pixel/PixelStyles";
+import InkJutsuArt from "./jutsu/InkJutsuArt";
+import SketchPortrait, { hasSketchPortrait } from "./jutsu/SketchPortrait";
+import { useRasengan } from "./rasengan/RasenganProvider";
 
 const MASTERED_KEY = "naruto-jutsu-mastered";
+
+/** normalise a character name for matching (drop diacritics/case). */
+const norm = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/** pick the most recognisable portrait — prefer a Part II / Shippūden design. */
+function pickImage(images: string[]): string | null {
+  if (!images?.length) return null;
+  return (
+    images.find((u) => /Part_II/i.test(u)) ??
+    images.find((u) => !/Part_I\b/i.test(u)) ??
+    images[0]
+  );
+}
 
 type Jutsu = {
   name: string;
@@ -18,9 +36,12 @@ type Jutsu = {
   rank: string;
   desc: string;
   handSigns: string[];
-  fx: JutsuSound;
+  fx: JutsuKind;
   performer: string; // who performs it on the stage
-  img: string; // real (non-pixel) portrait
+  /** real (non-pixel) portrait — omit when no art exists; the pixel sprite stands in */
+  img?: string;
+  /** roster id for the hand-drawn pixel sprite (portrait fallback) */
+  sprite: string;
   color: string; // signature chakra colour
 };
 
@@ -36,6 +57,7 @@ const JUTSU: Jutsu[] = [
     fx: "clone",
     performer: "Naruto Uzumaki",
     img: "/jutsu/naruto.webp",
+    sprite: "naruto",
     color: "#ef7d1a",
   },
   {
@@ -49,6 +71,7 @@ const JUTSU: Jutsu[] = [
     fx: "rasengan",
     performer: "Minato Namikaze",
     img: "/jutsu/minato.webp",
+    sprite: "minato",
     color: "#4dc3ff",
   },
   {
@@ -62,6 +85,7 @@ const JUTSU: Jutsu[] = [
     fx: "lightning",
     performer: "Kakashi Hatake",
     img: "/jutsu/kakashi.webp",
+    sprite: "kakashi",
     color: "#8fb8ff",
   },
   {
@@ -75,6 +99,7 @@ const JUTSU: Jutsu[] = [
     fx: "fire",
     performer: "Sasuke Uchiha",
     img: "/jutsu/sasuke.webp",
+    sprite: "sasuke",
     color: "#ff6a2a",
   },
   {
@@ -88,6 +113,7 @@ const JUTSU: Jutsu[] = [
     fx: "summon",
     performer: "Itachi Uchiha",
     img: "/jutsu/itachi.webp",
+    sprite: "itachi",
     color: "#c2a35a",
   },
   {
@@ -101,27 +127,216 @@ const JUTSU: Jutsu[] = [
     fx: "transform",
     performer: "Naruto Uzumaki",
     img: "/jutsu/naruto.webp",
+    sprite: "naruto",
     color: "#c9a8e6",
+  },
+  {
+    name: "Amaterasu",
+    kanji: "Amaterasu",
+    glyph: "天照",
+    element: "BLAZE",
+    rank: "S",
+    desc: "Black flames born from the Mangekyō Sharingan that burn for seven days and nights — and cannot be put out by water, wind, or prayer.",
+    handSigns: ["TGR", "DOG", "RAT"],
+    fx: "amaterasu",
+    performer: "Itachi Uchiha",
+    img: "/jutsu/itachi.webp",
+    sprite: "itachi",
+    color: "#b81f18",
+  },
+  {
+    name: "Rasenshuriken",
+    kanji: "Fūton: Rasenshuriken",
+    glyph: "風遁",
+    element: "WIND",
+    rank: "S",
+    desc: "Naruto surpassed his father by finishing what Minato couldn't: nature transformation folded into the Rasengan. It severs chakra at the cellular level.",
+    handSigns: ["RAM", "BRD", "SNK"],
+    fx: "wind",
+    performer: "Naruto Uzumaki",
+    img: "/jutsu/naruto.webp",
+    sprite: "naruto",
+    color: "#7fd4ff",
+  },
+  {
+    name: "Water Dragon Jutsu",
+    kanji: "Suiryūdan no Jutsu",
+    glyph: "水遁",
+    element: "WATER",
+    rank: "B",
+    desc: "Forty-four hand seals — the most of any known jutsu — and the river rears up as a fanged dragon. Kakashi copied it mid-cast without ever learning it.",
+    handSigns: ["OX", "MNK", "RBT", "RAT", "BOR", "BRD"],
+    fx: "water",
+    performer: "Kakashi Hatake",
+    img: "/jutsu/kakashi.webp",
+    sprite: "kakashi",
+    color: "#3fa0d8",
+  },
+  {
+    name: "Shadow Possession",
+    kanji: "Kagemane no Jutsu",
+    glyph: "影",
+    element: "SHADOW",
+    rank: "C",
+    desc: "The Nara clan's inheritance: your shadow stretches, touches theirs, and their body is no longer their own. Checkmate declared two hundred moves early.",
+    handSigns: ["RAT", "BRD", "OX"],
+    fx: "shadow",
+    performer: "Shikamaru Nara",
+    sprite: "shikamaru",
+    color: "#8a76c8",
+  },
+  {
+    name: "Sand Coffin",
+    kanji: "Sabaku Kyū",
+    glyph: "砂縛",
+    element: "SAND",
+    rank: "B",
+    desc: "The sand moves whether Gaara wills it or not. It wraps, it lifts, it waits for the closing of a hand — Sand Burial follows.",
+    handSigns: ["OX", "RBT", "BOR"],
+    fx: "sand",
+    performer: "Gaara",
+    sprite: "gaara",
+    color: "#d7a13f",
+  },
+  {
+    name: "Eight Trigrams: 64 Palms",
+    kanji: "Hakke Rokujūyon Shō",
+    glyph: "柔拳",
+    element: "GENTLE FIST",
+    rank: "A",
+    desc: "Two strikes. Four. Eight, sixteen, thirty-two, sixty-four — every tenketsu sealed shut. The Hyūga see the chakra network itself, and close it like doors.",
+    handSigns: ["HRS", "TGR", "RAM"],
+    fx: "taijutsu",
+    performer: "Neji Hyūga",
+    sprite: "neji",
+    color: "#b9b3cc",
+  },
+  {
+    name: "Susanoo",
+    kanji: "Susanoo",
+    glyph: "須佐能乎",
+    element: "DŌJUTSU",
+    rank: "S",
+    desc: "The Tempestuous God of Valour — a colossus of chakra armouring its caster, paid for in the light of the eyes that summon it.",
+    handSigns: ["DRG", "SNK", "TGR"],
+    fx: "susanoo",
+    performer: "Itachi Uchiha",
+    img: "/jutsu/itachi.webp",
+    sprite: "itachi",
+    color: "#7d5fb8",
+  },
+  {
+    name: "Tsukuyomi",
+    kanji: "Tsukuyomi",
+    glyph: "月読",
+    element: "GENJUTSU",
+    rank: "S",
+    desc: "One glance and you live seventy-two hours of torment in a heartbeat. The moon-reader's world: Itachi decides the time, the place, and the pain.",
+    handSigns: ["SNK", "RAT", "DRG"],
+    fx: "genjutsu",
+    performer: "Itachi Uchiha",
+    img: "/jutsu/itachi.webp",
+    sprite: "itachi",
+    color: "#e04848",
+  },
+  {
+    name: "Kamui",
+    kanji: "Kamui",
+    glyph: "神威",
+    element: "SPACE-TIME",
+    rank: "S",
+    desc: "The eye that decides what is real. Matter spirals into another dimension — or the caster does, letting every attack pass through empty air.",
+    handSigns: ["RAT", "DRG", "MNK"],
+    fx: "kamui",
+    performer: "Obito Uchiha",
+    sprite: "obito",
+    color: "#8a6ad0",
+  },
+  {
+    name: "Earth-Style Wall",
+    kanji: "Doton: Doryūheki",
+    glyph: "土遁",
+    element: "EARTH",
+    rank: "B",
+    desc: "Spit earth, raise a rampart. The Third Hokage stopped a rampaging bijū with the ground itself — the Will of Fire, cast in stone.",
+    handSigns: ["TGR", "HRS", "SNK"],
+    fx: "earth",
+    performer: "Hiruzen Sarutobi",
+    sprite: "hiruzen",
+    color: "#b08350",
+  },
+  {
+    name: "Eight Inner Gates",
+    kanji: "Hachimon Tonkō",
+    glyph: "八門",
+    element: "TAIJUTSU",
+    rank: "S",
+    desc: "No genjutsu, no ninjutsu — just eight locks on the human body, and the courage to open them. At the eighth gate, Guy cracked the sky.",
+    handSigns: ["TGR", "RAM", "HRS"],
+    fx: "taijutsu",
+    performer: "Might Guy",
+    sprite: "guy",
+    color: "#3f8f45",
   },
 ];
 
 export default function JutsuSection() {
   const [active, setActive] = useState(0);
   const [casting, setCasting] = useState(false);
-  const [firing, setFiring] = useState<JutsuSound | null>(null);
+  const [firing, setFiring] = useState<Jutsu | null>(null);
   const [mastered, setMastered] = useState<Set<string>>(new Set());
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
+  const [apiImg, setApiImg] = useState<Record<string, string>>({});
+  const { launchAt } = useRasengan();
 
   const j = JUTSU[active];
   const isMastered = mastered.has(j.name);
 
+  // real character portraits from the bundled dattebayo dataset (same source the
+  // rest of the app uses). Resolved once, keyed by each jutsu's performer.
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(MASTERED_KEY);
-      if (raw) setMastered(new Set(JSON.parse(raw) as string[]));
-    } catch {
-      /* ignore */
-    }
+    let alive = true;
+    fetch("/characters.json")
+      .then((r) => r.json())
+      .then((list: { name?: string; images?: string[] }[]) => {
+        if (!alive) return;
+        const byName: Record<string, string> = {};
+        for (const c of list) {
+          if (c?.name && c.images?.length) {
+            const img = pickImage(c.images);
+            if (img) byName[norm(c.name)] = img;
+          }
+        }
+        const out: Record<string, string> = {};
+        for (const item of JUTSU) {
+          const hit = byName[norm(item.performer)];
+          if (hit) out[item.performer] = hit;
+        }
+        setApiImg(out);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // prefer curated local art, then the API portrait; SVG is only a stand-in
+  // while the fetch is in flight or if a name can't be matched.
+  const curatedSrc = j.img && !imgError[j.img] ? j.img : null;
+  const apiSrc = apiImg[j.performer];
+  const photoSrc = curatedSrc ?? (apiSrc && !imgError[apiSrc] ? apiSrc : null);
+  const photoIsApi = !curatedSrc && !!photoSrc;
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(MASTERED_KEY);
+        if (raw) setMastered(new Set(JSON.parse(raw) as string[]));
+      } catch {
+        /* ignore */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const master = (name: string) => {
@@ -141,8 +356,32 @@ export default function JutsuSection() {
     setCasting(false);
   };
 
+  const shakeTarget = (el: HTMLElement) => {
+    el.classList.remove("hit-shake");
+    void el.offsetWidth;
+    el.classList.add("hit-shake");
+    window.setTimeout(() => el.classList.remove("hit-shake"), 450);
+  };
+
+  const selectWithRasengan = (e: MouseEvent<HTMLButtonElement>, i: number) => {
+    const target = e.currentTarget;
+    launchAt(target, () => {
+      shakeTarget(target);
+      select(i);
+    });
+  };
+
+  const castWithRasengan = (e: MouseEvent<HTMLButtonElement>) => {
+    const target = e.currentTarget;
+    launchAt(target, () => {
+      shakeTarget(target);
+      setCasting(true);
+    });
+  };
+
   return (
     <section id="jutsu" className="relative z-10 mx-auto max-w-6xl px-5 py-28">
+      <PixelStyles />
       {/* ink/posterize filter that turns the real art into a hand-drawn sketch */}
       <svg aria-hidden width="0" height="0" className="absolute">
         <filter id="jutsu-ink" colorInterpolationFilters="sRGB">
@@ -151,9 +390,9 @@ export default function JutsuSection() {
             values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0"
           />
           <feComponentTransfer>
-            <feFuncR type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
-            <feFuncG type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
-            <feFuncB type="discrete" tableValues="0.05 0.22 0.42 0.62 0.82 1" />
+            <feFuncR type="discrete" tableValues="0.04 0.13 0.22 0.31 0.41 0.52 0.63 0.74 0.86 1" />
+            <feFuncG type="discrete" tableValues="0.04 0.13 0.22 0.31 0.41 0.52 0.63 0.74 0.86 1" />
+            <feFuncB type="discrete" tableValues="0.04 0.13 0.22 0.31 0.41 0.52 0.63 0.74 0.86 1" />
           </feComponentTransfer>
         </filter>
       </svg>
@@ -165,7 +404,15 @@ export default function JutsuSection() {
       />
 
       <AnimatePresence>
-        {firing && <JutsuFX key={firing} kind={firing} onDone={() => setFiring(null)} />}
+        {firing && (
+          <JutsuFX
+            key={firing.name}
+            kind={firing.fx}
+            kanji={firing.glyph}
+            label={firing.name}
+            onDone={() => setFiring(null)}
+          />
+        )}
       </AnimatePresence>
 
       <div className="mt-14 grid gap-6 lg:grid-cols-[0.85fr_1.5fr]">
@@ -178,7 +425,7 @@ export default function JutsuSection() {
                 key={item.name}
                 type="button"
                 data-rasengan-target
-                onClick={() => select(i)}
+                onClick={(e) => selectWithRasengan(e, i)}
                 className="group relative flex min-w-[200px] shrink-0 items-center gap-3 border p-3.5 text-left transition-all duration-300 lg:min-w-0"
                 style={{
                   borderColor: isActive ? item.color : "rgba(122,106,72,0.22)",
@@ -226,7 +473,7 @@ export default function JutsuSection() {
           <div
             className="pointer-events-none absolute inset-0 transition-colors duration-500"
             style={{
-              background: `radial-gradient(120% 90% at 70% 20%, ${j.color}22, transparent 55%), radial-gradient(80% 60% at 50% 110%, ${j.color}1f, transparent 60%), #0a0b12`,
+              background: `radial-gradient(120% 90% at 70% 20%, ${j.color}22, transparent 55%), radial-gradient(80% 60% at 50% 110%, ${j.color}1f, transparent 60%), #141d3a`,
             }}
           />
           <AnimatePresence mode="wait">
@@ -238,21 +485,25 @@ export default function JutsuSection() {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="absolute inset-0"
             >
-              {/* the character — real art, inked into an original-looking sketch */}
-              {imgError[j.img] ? (
-                <div className="absolute inset-0 grid place-items-center">
-                  <span className="font-display text-[24vw] font-bold sm:text-[12rem]" style={{ color: `${j.color}55` }}>
-                    {j.glyph}
-                  </span>
-                </div>
-              ) : (
+              {/* the character — real art when it exists, otherwise a composed
+                  hand-inked illustration built around the pixel performer */}
+              {photoSrc ? (
                 <img
-                  src={j.img}
+                  src={photoSrc}
                   alt={j.performer}
-                  onError={() => setImgError((e) => ({ ...e, [j.img]: true }))}
+                  onError={() => setImgError((e) => ({ ...e, [photoSrc]: true }))}
                   className="absolute inset-0 h-full w-full object-cover"
-                  style={{ objectPosition: "center 20%", filter: "url(#jutsu-ink) contrast(1.12) brightness(1.05)" }}
+                  style={{
+                    objectPosition: photoIsApi ? "center 12%" : "center 20%",
+                    filter: photoIsApi
+                      ? "url(#jutsu-ink) contrast(1.04) brightness(1.0) saturate(0.9)"
+                      : "url(#jutsu-ink) contrast(1.12) brightness(1.05)",
+                  }}
                 />
+              ) : hasSketchPortrait(j.sprite) ? (
+                <SketchPortrait sprite={j.sprite} />
+              ) : (
+                <InkJutsuArt glyph={j.glyph} color={j.color} sprite={j.sprite} performer={j.performer} />
               )}
               {/* duotone ink wash in the jutsu's colour */}
               <div
@@ -263,10 +514,10 @@ export default function JutsuSection() {
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage: "radial-gradient(rgba(0,0,0,0.55) 1px, transparent 1.3px)",
-                  backgroundSize: "4px 4px",
+                  backgroundImage: "radial-gradient(rgba(0,0,0,0.5) 0.7px, transparent 1px)",
+                  backgroundSize: "3px 3px",
                   mixBlendMode: "multiply",
-                  opacity: 0.2,
+                  opacity: 0.1,
                 }}
               />
               {/* legibility vignette */}
@@ -298,7 +549,7 @@ export default function JutsuSection() {
           </div>
 
           {/* bottom info + cast controls (scrim for legibility) */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#080910] via-[#080910f0] to-transparent p-5 pt-16">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101830] via-[#101830f0] to-transparent p-5 pt-16">
             <div className="flex items-end justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="font-display text-2xl font-semibold tracking-wide text-foreground">
@@ -320,7 +571,7 @@ export default function JutsuSection() {
               <SealTyper
                 accent={j.color}
                 onComplete={() => {
-                  setFiring(j.fx);
+                  setFiring(j);
                   master(j.name);
                   setCasting(false);
                 }}
@@ -329,7 +580,8 @@ export default function JutsuSection() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setCasting(true)}
+                  data-rasengan-target
+                  onClick={castWithRasengan}
                   className="rounded border px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.28em] transition-colors"
                   style={{ borderColor: `${j.color}88`, color: j.color, background: `${j.color}14` }}
                 >

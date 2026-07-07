@@ -136,7 +136,7 @@ export default function DuelPicker({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 8 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-2 border-gold-dim/40 bg-[#0d0f16] shadow-2xl"
+          className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-2 border-gold-dim/40 bg-[#182242] shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* header */}
@@ -168,7 +168,7 @@ export default function DuelPicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search any Naruto character…"
-              className="font-kanji w-full rounded-lg border border-gold-dim/40 bg-[#0d0f16]/90 px-4 py-2.5 text-sm text-foreground placeholder-foreground/35 shadow-inner transition-colors focus:border-vermillion-bright focus:outline-none"
+              className="font-kanji w-full rounded-lg border border-gold-dim/40 bg-[#182242]/90 px-4 py-2.5 text-sm text-foreground placeholder-foreground/35 shadow-inner transition-colors focus:border-vermillion-bright focus:outline-none"
             />
             {loading && (
               <span className="absolute right-7 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-vermillion border-t-transparent" />

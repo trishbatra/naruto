@@ -33,7 +33,8 @@ export function resolveAction(
   side: DuelSide,
   action: DuelAction,
   attacker: Combatant,
-  defender: Combatant
+  defender: Combatant,
+  chosenJutsu?: string
 ): { attacker: Combatant; defender: Combatant; event: DuelEvent } {
   const atk: Combatant = { ...attacker, guarding: false };
   const def: Combatant = { ...defender };
@@ -58,7 +59,7 @@ export function resolveAction(
   }
 
   // ---- strike ----
-  const jutsu = pickJutsu(atk);
+  const jutsu = chosenJutsu ?? pickJutsu(atk);
   if (Math.random() < MISS_CHANCE) {
     atk.charge = 0;
     return {

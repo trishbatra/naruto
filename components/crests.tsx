@@ -105,6 +105,26 @@ const SYMBOLS: Record<VillageType, () => React.ReactElement> = {
   stone: StoneMountain,
 };
 
+/**
+ * Uchiha clan crest — the uchiwa fan, drawn line-style in currentColor to match
+ * the village crests. Used as the emblem behind Sasuke / Itachi / Madara.
+ */
+export function UchihaFan({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      <g fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
+        {/* fan body */}
+        <path d="M50 20 C33 20 22 32 22 46 C22 59 34 65 50 65 C66 65 78 59 78 46 C78 32 67 20 50 20 Z" />
+        {/* two-tone waistline (upper red / lower white on the real crest) */}
+        <path d="M27 54 C36 61 64 61 73 54" />
+        {/* handle */}
+        <path d="M50 65 L50 82" />
+        <path d="M42 82 L58 82" />
+      </g>
+    </svg>
+  );
+}
+
 export function VillageCrest({
   type,
   className = "",
